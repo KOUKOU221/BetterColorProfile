@@ -508,8 +508,8 @@
           <span title="Digital Vibrance" class="w-8 h-8 rounded-lg bg-[#1A1D26] border border-white/10 flex items-center justify-center">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"><path d="M12 3C7.03 3 3 6.8 3 11.5c0 3.04 2.46 5.5 5.5 5.5h1.5c.83 0 1.5.67 1.5 1.5 0 .39.15.75.41 1.02.27.27.63.48 1.09.48 4.42 0 8-3.58 8-8C21 7.03 16.97 3 12 3z" fill="#F59E0B"/><circle cx="7.5" cy="10.5" r="1.4" fill="#EF4444"/><circle cx="10.5" cy="7.5" r="1.4" fill="#22C55E"/><circle cx="15" cy="8.5" r="1.4" fill="#3B82F6"/><circle cx="16.5" cy="13" r="1.5" fill="#0F172A"/></svg>
           </span>
-          <!-- Shadows (White/Blue Eye) -->
-          <span title="Shadows" class="w-8 h-8 rounded-lg bg-[#1A1D26] border border-white/10 flex items-center justify-center">
+          <!-- Black Equalizer (White/Blue Eye) -->
+          <span title="Black Equalizer" class="w-8 h-8 rounded-lg bg-[#1A1D26] border border-white/10 flex items-center justify-center">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z" fill="#F8FAFC"/><circle cx="12" cy="12" r="3.4" fill="#38BDF8"/><circle cx="12" cy="12" r="1.5" fill="#0F172A"/></svg>
           </span>
           <!-- Clarity (Cyan + Gold Sparkles) -->
@@ -519,7 +519,7 @@
         </div>
         <h4 class="text-lg font-bold text-white mb-2">7 Sliders</h4>
         <p class="text-sm text-gray-400 leading-relaxed">
-          Adjust Brightness, Contrast, Gamma, Color Temp, Digital Vibrance, Shadows, and Clarity with zero FPS loss.
+          Adjust Brightness, Contrast, Gamma, Color Temp, Digital Vibrance, Black Equalizer, and Clarity with zero FPS loss.
         </p>
       </div>
 
@@ -1520,7 +1520,7 @@
     // -------------------------------------------------------------
     // 3. MP4 SHOWCASE VIDEO THEATER PLAYER (1080p @ 60 FPS)
     // -------------------------------------------------------------
-    const AD_TOTAL_SEC = 52.05;
+    const AD_TOTAL_SEC = 47.70;
     let adIsPlaying = false;
     let adIsMuted = false;
     let adUserVolume = 0.50;
@@ -1665,7 +1665,7 @@
       }
       const vid = getShowcaseVideo();
       if (!vid) return;
-      if (vid.ended || (hasStartedShowcase && vid.currentTime >= 25.0)) {
+      if (vid.ended) {
         if (e && e.target && e.target.closest('#ad-player-controls')) {
           restartSpecAd();
         }
