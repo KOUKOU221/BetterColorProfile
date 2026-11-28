@@ -12,7 +12,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-11%20%7C%2010-0078D6?logo=windows&logoColor=white" alt="Windows Support" />
   <img src="https://img.shields.io/badge/Display%20API-Windows%20Official-success" alt="Uses Official Windows Display APIs" />
-  <img src="https://img.shields.io/badge/Release-v2.10.44-EAB308" alt="Version" />
+  <img src="https://img.shields.io/badge/Release-v2.20.5-EAB308" alt="Version" />
   <a href="https://discord.gg/eeVBnK7Hmg"><img src="https://img.shields.io/badge/Discord-Join%20Community-5865F2?logo=discord&logoColor=white" alt="Discord Community" /></a>
   <img src="https://img.shields.io/badge/License-Proprietary%20%2F%20Commercial-blue.svg" alt="License: Proprietary Commercial Software" />
 </p>
@@ -21,7 +21,7 @@
 
 **Better Color Profile** is a lightweight, modern display calibration and color profile manager for **Windows 11 and 10**.
 
-Easily tune monitor colors, organize profiles into quick-access slots, and switch profiles instantly while gaming with global hotkeys and a sleek in-game overlay — with **zero input lag** and **no game-process interaction**.
+Easily tune monitor colors, organize profiles into quick-access slots, switch automatically by active game/window (or cycle presets linked to the same game with `Ctrl + Shift + C`), and tune live via the sleek in-game overlay — with **zero input lag** and **no game-process interaction**.
 
 👉 **[📥 Download Latest Installer](https://github.com/KOUKOU221/BetterColorProfile/releases/latest/download/BetterColorProfileSetup.exe)** • **[🌐 Visit Official Website](https://bettercolorprofile.vercel.app/)**
 
@@ -57,22 +57,17 @@ Fine-tune your display with 7 live hardware sliders:
 - **Import Share Code**: Paste any code to instantly apply those exact slider settings.
 
 ### 🎮 In-Game HUD Overlay
-Tweak colors and switch profiles inside any game without Alt-Tabbing (`RCtrl + Enter`):
+Tweak colors and switch profiles inside any game without Alt-Tabbing (`Ctrl + Enter`):
 - `Ctrl + Up / Down` — Select a slider or profile row
 - `Ctrl + Left / Right` — Adjust values (±5%) or switch profiles
 - `Ctrl + Shift + Left / Right` — Fine-tune values (±1%)
 - `Ctrl + S` — Save adjustments to the active profile
 - `Ctrl + Shift + S` — Save adjustments as a new profile
-- `Esc` or `RCtrl + Enter` — Close overlay
+- `Esc` or `Ctrl + Enter` — Close overlay
 
-### 🪟 Auto Window & Game Detection
-- Automatically activates your chosen profile when a specific game or app launches.
-- Restores your default desktop profile as soon as you close or switch away from the game.
-
-### ⌨️ Global Shortcuts
-- **Cycle Hotkey**: `Ctrl + Shift + C` (or any custom key) to cycle through saved profile slots anywhere in Windows.
-- **Direct Slot Hotkeys**: Assign dedicated shortcuts (e.g. `F1`, `F2`, `Ctrl + 1`) to jump straight to a profile.
-- **Keycode Diagnostics**: Built-in test box confirms key codes and international layout compatibility.
+### 🪟 Auto Window Detection & Linked Profile Cycling
+- **Automatic Switching**: Automatically activates your chosen profile when a linked game or app focuses, and restores your default desktop profile when you Alt-Tab or close it.
+- **Cycle Linked Profiles (`Ctrl + Shift + C`)**: When the active window has more than one linked profile, press `Ctrl + Shift + C` (customizable or clearable with `Esc` in **Options → Cycle Linked Profiles**) to cycle between them live.
 
 ### 🛡️ Uses Official Windows Display & Calibration APIs
 - Interacts only with display output via the standard Windows Color System (`mscms.dll`) and GPU hardware gamma LUT (via `SetDeviceGammaRamp`).
