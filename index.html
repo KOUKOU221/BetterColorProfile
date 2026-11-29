@@ -2348,7 +2348,7 @@
       const toast = document.getElementById('global-toast');
       const text = document.getElementById('global-toast-text');
       if (!toast || !text) return;
-      text.innerHTML = msg;
+      text.textContent = msg;
       toast.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-2');
       toast.classList.add('opacity-100', 'pointer-events-auto', 'translate-y-0');
       clearTimeout(window.globalToastTimer);
@@ -2372,7 +2372,7 @@
       const toast = document.getElementById('app-toast');
       const txt = document.getElementById('app-toast-text');
       if (!toast || !txt) return;
-      txt.innerHTML = msg;
+      txt.textContent = msg;
       toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-[-10px]');
       toast.classList.add('opacity-100', 'translate-y-0');
       clearTimeout(window.toastTimer);
@@ -2604,7 +2604,16 @@
       if (user) {
         if (signinBtn) signinBtn.classList.add('hidden');
         if (userPill) userPill.classList.remove('hidden');
-        if (avatarImg) avatarImg.src = user.photoURL || 'assets/app_logo.png';
+        if (avatarImg) {
+          let safePhoto = 'assets/app_logo.png';
+          if (user.photoURL) {
+            try {
+              const u = new URL(user.photoURL);
+              if (u.protocol === 'https:') safePhoto = u.href;
+            } catch (e) {}
+          }
+          avatarImg.src = safePhoto;
+        }
         if (nameSpan) nameSpan.textContent = user.displayName ? user.displayName.split(' ')[0] : 'User';
         if (emailDiv) emailDiv.textContent = user.email || '';
         if (simDot) {
@@ -3089,24 +3098,40 @@
           }
 
           if (container) {
-            container.innerHTML = "";
+            container.textContent = "";
             keys.forEach((item, idx) => {
               const card = document.createElement("div");
               card.className = "p-3.5 rounded-xl bg-[#0D0F14] border border-amber-400/30 flex items-center justify-between gap-3 shadow-inner";
-              card.innerHTML = `
-                <div class="flex flex-col min-w-0">
-                  <span class="text-[10px] text-gray-400 font-sans">${keys.length > 1 ? `License ${idx + 1} · ` : ""}${item.plan || "Pro License"}${item.machine_name ? ` · (${item.machine_name})` : ""}</span>
-                  <span class="font-mono text-sm font-bold text-amber-300 select-all tracking-wider break-all">${item.key}</span>
-                </div>
-                <button class="px-3 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-300 text-xs font-bold transition-all shrink-0 cursor-pointer">Copy</button>
-              `;
-              const copyBtn = card.querySelector("button");
+
+              const infoCol = document.createElement("div");
+              infoCol.className = "flex flex-col min-w-0";
+
+              const metaSpan = document.createElement("span");
+              metaSpan.className = "text-[10px] text-gray-400 font-sans";
+              const prefix = keys.length > 1 ? `License ${idx + 1} · ` : "";
+              const devSuffix = item.machine_name ? ` · (${item.machine_name})` : "";
+              metaSpan.textContent = `${prefix}${item.plan || "Pro License"}${devSuffix}`;
+
+              const keySpan = document.createElement("span");
+              keySpan.className = "font-mono text-sm font-bold text-amber-300 select-all tracking-wider break-all";
+              keySpan.textContent = String(item.key || "");
+
+              infoCol.appendChild(metaSpan);
+              infoCol.appendChild(keySpan);
+
+              const copyBtn = document.createElement("button");
+              copyBtn.type = "button";
+              copyBtn.className = "px-3 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-300 text-xs font-bold transition-all shrink-0 cursor-pointer";
+              copyBtn.textContent = "Copy";
               copyBtn.onclick = () => {
-                navigator.clipboard.writeText(item.key).then(() => {
+                navigator.clipboard.writeText(String(item.key || "")).then(() => {
                   copyBtn.textContent = "Copied!";
                   setTimeout(() => { copyBtn.textContent = "Copy"; }, 2000);
                 });
               };
+
+              card.appendChild(infoCol);
+              card.appendChild(copyBtn);
               container.appendChild(card);
             });
           }
