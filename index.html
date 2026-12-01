@@ -273,6 +273,433 @@
       height: 100% !important;
       aspect-ratio: auto !important;
     }
+
+    /* Directional Left-to-Right Promo Morph Motion Design (Shared by Card 1 & Card 2) */
+    .promo-morph-card {
+      background: #14161C;
+      border-color: #2B2F3D;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.45);
+      transition: border-color 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s,
+                  box-shadow 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+    #card-monthly-promo.promo-morphed {
+      border-color: rgba(192, 132, 252, 0.9);
+      box-shadow: 0 0 58px rgba(168, 85, 247, 0.38), 0 0 0 2px rgba(192, 132, 252, 0.25);
+    }
+    .promo-purple-curtain,
+    .promo-amber-curtain {
+      position: absolute;
+      inset: 0;
+      border-radius: 1rem;
+      clip-path: inset(0 100% 0 0);
+      pointer-events: none;
+      z-index: 1;
+      transition: clip-path 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+    }
+    .promo-purple-curtain {
+      background: linear-gradient(180deg, #1E142B 0%, #171625 52%, #12141C 100%);
+    }
+    .promo-amber-curtain {
+      background: linear-gradient(180deg, #221E14 0%, #1A1C26 52%, #12141C 100%);
+    }
+    .promo-morph-card.promo-morphed .promo-purple-curtain,
+    .promo-morph-card.promo-morphed .promo-amber-curtain {
+      clip-path: inset(0 0% 0 0);
+    }
+    .promo-card-beam {
+      position: absolute;
+      inset: 0;
+      border-radius: 1rem;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .promo-card-beam::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 58%;
+      background: linear-gradient(90deg, transparent 0%, rgba(168, 85, 247, 0.14) 35%, rgba(217, 70, 239, 0.42) 68%, rgba(255, 255, 255, 0.28) 74%, transparent 100%);
+      transform: translateX(-140%) skewX(-16deg);
+      opacity: 0;
+    }
+    .promo-card-beam-amber::after {
+      background: linear-gradient(90deg, transparent 0%, rgba(245, 158, 11, 0.14) 35%, rgba(253, 224, 71, 0.42) 68%, rgba(255, 255, 255, 0.3) 74%, transparent 100%);
+    }
+    .promo-morph-card.promo-morphed .promo-card-beam::after {
+      animation: promoSweepRight 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes promoSweepRight {
+      0% { transform: translateX(-140%) skewX(-16deg); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateX(280%) skewX(-16deg); opacity: 0; }
+    }
+    .promo-floating-pill {
+      opacity: 0;
+      transform: translate(-50%, 8px) scale(0.9);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s,
+                  transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s;
+    }
+    .promo-morph-card.promo-morphed .promo-floating-pill {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+    .promo-label-title {
+      color: #9CA3AF;
+      font-weight: 700;
+      transition: color 0.7s ease 0.25s;
+    }
+    #card-monthly-promo.promo-morphed .promo-label-title {
+      color: #D8B4FE;
+    }
+    #card-lifetime-featured.promo-morphed .promo-label-title {
+      color: #FCD34D;
+    }
+    .promo-divider {
+      border-top-color: rgba(255, 255, 255, 0.1);
+      transition: border-color 0.8s ease 0.35s;
+    }
+    #card-monthly-promo.promo-morphed .promo-divider {
+      border-top-color: rgba(192, 132, 252, 0.25);
+    }
+    #card-lifetime-featured.promo-morphed .promo-divider {
+      border-top-color: rgba(251, 191, 36, 0.25);
+    }
+    .promo-check {
+      color: #34D399;
+      transition: color 0.65s ease 0.45s;
+    }
+    #card-monthly-promo.promo-morphed .promo-check {
+      color: #C084FC;
+    }
+    .promo-check-gold {
+      color: #9CA3AF;
+      transition: color 0.65s ease 0.45s;
+    }
+    #card-lifetime-featured.promo-morphed .promo-check-gold {
+      color: #FBBF24;
+    }
+    .promo-price-stage {
+      position: relative;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+    }
+    .promo-price-old {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      clip-path: inset(0 0 0 0);
+      transition: clip-path 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.42s,
+                  opacity 0.35s ease 0.45s;
+    }
+    .promo-strike-sweep {
+      position: absolute;
+      left: -4px;
+      right: -4px;
+      top: 52%;
+      height: 3.5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #C084FC, #F472B6);
+      box-shadow: 0 0 14px rgba(192, 132, 252, 0.9);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.05s;
+    }
+    .promo-strike-sweep-amber {
+      background: linear-gradient(90deg, #F59E0B, #FDE047);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.95);
+    }
+    .promo-morph-card.promo-morphed .promo-strike-sweep {
+      transform: scaleX(1);
+    }
+    .promo-morph-card.promo-morphed .promo-price-old {
+      clip-path: inset(0 0 0 100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .promo-price-new {
+      position: absolute;
+      left: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      clip-path: inset(0 100% 0 0);
+      transform: translateX(-26px);
+      opacity: 0;
+      transition: clip-path 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.42s,
+                  transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.42s,
+                  opacity 0.4s ease 0.42s;
+    }
+    .promo-morph-card.promo-morphed .promo-price-new {
+      clip-path: inset(0 0% 0 0);
+      transform: translateX(0);
+      opacity: 1;
+    }
+    .promo-badge-stage {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-width: 158px;
+      height: 34px;
+    }
+    .promo-badge-old {
+      position: absolute;
+      right: 0;
+      clip-path: inset(0 0 0 0);
+      transition: clip-path 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.32s, opacity 0.35s ease 0.32s;
+    }
+    .promo-morph-card.promo-morphed .promo-badge-old {
+      clip-path: inset(0 0 0 100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .promo-badge-new {
+      position: absolute;
+      right: 0;
+      clip-path: inset(0 100% 0 0);
+      transform: translateX(-18px);
+      opacity: 0;
+      transition: clip-path 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.32s,
+                  transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.32s,
+                  opacity 0.35s ease 0.32s;
+    }
+    .promo-morph-card.promo-morphed .promo-badge-new {
+      clip-path: inset(0 0% 0 0);
+      transform: translateX(0);
+      opacity: 1;
+    }
+    .promo-cta-wrap {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 54px;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.85s ease 0.55s;
+    }
+    #card-monthly-promo.promo-morphed .promo-cta-wrap {
+      box-shadow: 0 0 32px rgba(168, 85, 247, 0.52);
+    }
+    .promo-morph-card.promo-morphed .promo-cta-wrap:hover {
+      transform: scale(1.02);
+      filter: brightness(1.1);
+    }
+    .promo-cta-old {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 0.75rem;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.875rem;
+      clip-path: inset(0 0 0 0);
+      transition: clip-path 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.55s;
+    }
+    .promo-morph-card.promo-morphed .promo-cta-old {
+      clip-path: inset(0 0 0 100%);
+    }
+    .promo-cta-new {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 0.75rem;
+      background: linear-gradient(90deg, #A855F7 0%, #D946EF 50%, #8B5CF6 100%);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 0.95rem;
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.55s;
+    }
+    .promo-cta-new-amber {
+      background: linear-gradient(90deg, #FBBF24 0%, #FDE047 50%, #F59E0B 100%);
+      color: #000000;
+    }
+    .promo-morph-card.promo-morphed .promo-cta-new {
+      clip-path: inset(0 0% 0 0);
+    }
+    .promo-feat-wipe {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 20px;
+    }
+    .promo-feat-old {
+      clip-path: inset(0 0 0 0);
+      transition: clip-path 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.45s, opacity 0.35s ease 0.45s;
+    }
+    .promo-morph-card.promo-morphed .promo-feat-old {
+      clip-path: inset(0 0 0 100%);
+      opacity: 0;
+    }
+    .promo-feat-new {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      clip-path: inset(0 100% 0 0);
+      transform: translateX(-16px);
+      transition: clip-path 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.45s,
+                  transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+    }
+    .promo-morph-card.promo-morphed .promo-feat-new {
+      clip-path: inset(0 0% 0 0);
+      transform: translateX(0);
+    }
+    .promo-sub-wipe {
+      position: relative;
+      min-height: 38px;
+      margin-bottom: 1.5rem;
+    }
+    .promo-sub-old {
+      clip-path: inset(0 0 0 0);
+      transition: clip-path 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.42s, opacity 0.35s ease 0.42s;
+    }
+    .promo-morph-card.promo-morphed .promo-sub-old {
+      clip-path: inset(0 0 0 100%);
+      opacity: 0;
+    }
+    .promo-sub-new {
+      position: absolute;
+      left: 0;
+      top: 0;
+      right: 0;
+      clip-path: inset(0 100% 0 0);
+      transform: translateX(-16px);
+      transition: clip-path 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.42s,
+                  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.42s;
+    }
+    .promo-morph-card.promo-morphed .promo-sub-new {
+      clip-path: inset(0 0% 0 0);
+      transform: translateX(0);
+    }
+    .promo-morph-card.promo-resetting,
+    .promo-morph-card.promo-resetting *,
+    .promo-morph-card.promo-resetting .promo-card-beam::after {
+      transition-duration: 0.45s !important;
+      transition-delay: 0s !important;
+      animation: none !important;
+    }
+
+    /* Middle Card ($4.99 Lifetime Key) Continuous Golden Glow & Motion once morphed */
+    #card-lifetime-featured.promo-morphed {
+      animation: lifetimeGlowPulse 3.2s ease-in-out infinite;
+    }
+    @keyframes lifetimeGlowPulse {
+      0%, 100% {
+        border-color: rgba(251, 191, 36, 0.72);
+        box-shadow: 0 0 46px rgba(245, 158, 11, 0.34), 0 0 0 2px rgba(251, 191, 36, 0.25);
+      }
+      50% {
+        border-color: rgba(253, 224, 71, 1);
+        box-shadow: 0 0 88px rgba(245, 158, 11, 0.72), 0 0 0 3px rgba(253, 224, 71, 0.55);
+      }
+    }
+    .lifetime-card-shine {
+      position: absolute;
+      inset: 0;
+      border-radius: 1rem;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+    #card-lifetime-featured.promo-morphed .lifetime-card-shine::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 50%;
+      background: linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.08) 45%, rgba(254, 240, 138, 0.22) 60%, transparent 100%);
+      transform: translateX(-160%) skewX(-18deg);
+      animation: lifetimeCardSweep 4.8s cubic-bezier(0.22, 1, 0.36, 1) 0.9s infinite;
+    }
+    @keyframes lifetimeCardSweep {
+      0%, 42% { transform: translateX(-160%) skewX(-18deg); opacity: 0; }
+      52% { opacity: 1; }
+      78% { transform: translateX(300%) skewX(-18deg); opacity: 0; }
+      100% { transform: translateX(300%) skewX(-18deg); opacity: 0; }
+    }
+    #card-lifetime-featured.promo-morphed .lifetime-crown-pill {
+      animation: lifetimeCrownFloat 3.2s ease-in-out 0.6s infinite;
+    }
+    @keyframes lifetimeCrownFloat {
+      0%, 100% {
+        transform: translate(-50%, 0);
+        box-shadow: 0 0 24px rgba(250, 204, 21, 0.55);
+      }
+      50% {
+        transform: translate(-50%, -4px);
+        box-shadow: 0 0 42px rgba(253, 224, 71, 0.92);
+      }
+    }
+    #card-lifetime-featured.promo-morphed .lifetime-spots-pill {
+      animation: lifetimeSpotsPulse 2.6s ease-in-out 0.6s infinite;
+    }
+    @keyframes lifetimeSpotsPulse {
+      0%, 100% {
+        box-shadow: 0 0 12px rgba(245, 158, 11, 0.22);
+        border-color: rgba(251, 191, 36, 0.5);
+      }
+      50% {
+        box-shadow: 0 0 24px rgba(251, 191, 36, 0.62);
+        border-color: rgba(253, 224, 71, 0.9);
+      }
+    }
+    #card-lifetime-featured.promo-morphed .lifetime-cta-btn {
+      animation: lifetimeCtaGlow 3.2s ease-in-out 0.6s infinite;
+    }
+    .promo-cta-new-amber::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 42%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.48) 55%, transparent 100%);
+      transform: translateX(-170%) skewX(-20deg);
+      pointer-events: none;
+    }
+    #card-lifetime-featured.promo-morphed .promo-cta-new-amber::after {
+      animation: lifetimeBtnShine 3.4s ease-in-out 1.1s infinite;
+    }
+    @keyframes lifetimeCtaGlow {
+      0%, 100% { box-shadow: 0 0 26px rgba(245, 158, 11, 0.42); }
+      50% { box-shadow: 0 0 46px rgba(250, 204, 21, 0.8); }
+    }
+    @keyframes lifetimeBtnShine {
+      0%, 45% { transform: translateX(-170%) skewX(-20deg); }
+      75%, 100% { transform: translateX(320%) skewX(-20deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #card-lifetime-featured,
+      .lifetime-card-shine::after,
+      .lifetime-crown-pill,
+      .lifetime-spots-pill,
+      .lifetime-cta-btn,
+      .promo-cta-new-amber::after {
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 
@@ -448,14 +875,14 @@
         <span class="mx-10 text-white font-bold">🎯 AUTO GAME DETECTION &amp; SWITCHING</span>
         <span class="mx-10 text-amber-300 font-bold">🎨 7-SLIDER PRECISION CALIBRATION</span>
         <span class="mx-10 text-cyan-400 font-bold">🖥️ INDEPENDENT MULTI-MONITOR SUPPORT</span>
-        <span class="mx-10 text-white font-bold">⌨️ GLOBAL IN-GAME HOTKEYS &amp; CYCLING</span>
+        <span class="mx-10 text-white font-bold">🛸 LIVE IN-GAME HUD OVERLAY</span>
         <span class="mx-10 text-emerald-400 font-bold">⚡ ULTRA-LIGHTWEIGHT (0% CPU LOAD)</span>
       </div>
       <div class="marquee-group" aria-hidden="true">
         <span class="mx-10 text-white font-bold">🎯 AUTO GAME DETECTION &amp; SWITCHING</span>
         <span class="mx-10 text-amber-300 font-bold">🎨 7-SLIDER PRECISION CALIBRATION</span>
         <span class="mx-10 text-cyan-400 font-bold">🖥️ INDEPENDENT MULTI-MONITOR SUPPORT</span>
-        <span class="mx-10 text-white font-bold">⌨️ GLOBAL IN-GAME HOTKEYS &amp; CYCLING</span>
+        <span class="mx-10 text-white font-bold">🛸 LIVE IN-GAME HUD OVERLAY</span>
         <span class="mx-10 text-emerald-400 font-bold">⚡ ULTRA-LIGHTWEIGHT (0% CPU LOAD)</span>
       </div>
     </div>
@@ -812,17 +1239,99 @@
       <span>Direct Pricing &amp; Access</span>
     </div>
 
-    <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-4">
-      Full Hardware Calibration. 7-Day Free Trial.
+    <h2 id="pricing-headline" class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-4">
+      Full Hardware Calibration. First Month Free.
     </h2>
-    <p class="text-sm sm:text-base text-gray-400 max-w-xl mx-auto mb-14 leading-relaxed font-normal">
-      Every plan includes full feature access. Subscriptions include a 7-day free trial cancelable in 1 click via your Whop dashboard.
+    <p id="pricing-sub" class="text-sm sm:text-base text-gray-400 max-w-xl mx-auto mb-14 leading-relaxed font-normal">
+      First 100 users get the first month completely free (<span class="text-purple-300 font-semibold">$0 first month</span>, then $2.49/mo) — or grab Lifetime access below.
     </p>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch text-left">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto items-stretch text-left">
       
-      <!-- Card 1: Monthly -->
-      <div class="relative rounded-2xl bg-[#14161C] border border-[#2B2F3D] hover:border-[#3E4456] transition-all p-7 sm:p-8 flex flex-col justify-between shadow-xl group">
+      <!-- Card 1 (PROMO ACTIVE): Monthly $0 First Month for First 100 Users (Directional -> Motion Morph) -->
+      <div id="card-monthly-promo" class="promo-morph-card relative rounded-2xl border-2 p-7 sm:p-8 flex flex-col justify-between group">
+        <div class="promo-purple-curtain"></div>
+        <div class="promo-card-beam"></div>
+
+        <!-- Floating Promo Pill (springs down on morph) -->
+        <div class="promo-floating-pill absolute -top-4 left-1/2 px-4 py-1.5 rounded-full bg-gradient-to-r from-purple-500 via-fuchsia-400 to-violet-500 text-white text-[11px] sm:text-xs font-black uppercase tracking-wider shadow-[0_0_25px_rgba(168,85,247,0.65)] ring-2 ring-white/25 flex items-center gap-1.5 whitespace-nowrap z-10">
+          <span>⚡</span>
+          <span>LAUNCH OFFER • LIMITED</span>
+        </div>
+
+        <div class="relative z-10">
+          <div class="flex items-center justify-between mb-4 mt-2">
+            <span class="promo-label-title text-xs font-mono uppercase tracking-wider">Monthly</span>
+            <div class="promo-badge-stage">
+              <span class="promo-badge-old px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold whitespace-nowrap">🎁 7-Day Free Trial</span>
+              <span class="promo-badge-new px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/60 text-xs sm:text-sm font-black flex items-center gap-1.5 shadow-[0_0_16px_rgba(168,85,247,0.3)] whitespace-nowrap">🔥 First 100 Users</span>
+            </div>
+          </div>
+
+          <!-- Directional L->R Price Morph: $2.49 / month -> $0 for first month $2.49(struck) -->
+          <div class="promo-price-stage mb-2">
+            <div class="promo-price-old">
+              <span class="relative inline-block">
+                <span class="text-4xl font-black text-white">$2.49</span>
+                <span class="promo-strike-sweep"></span>
+              </span>
+              <span class="text-sm text-gray-400 font-medium">/ month</span>
+            </div>
+            <div class="promo-price-new">
+              <span class="text-4xl sm:text-5xl font-black text-white">$0</span>
+              <span class="text-sm font-bold text-purple-300">for first month</span>
+              <span class="text-xs font-mono text-gray-500 line-through">$2.49</span>
+            </div>
+          </div>
+
+          <p class="text-xs text-gray-300 mb-6 leading-relaxed">
+            Full calibration, custom profiles, live HUD overlay &amp; auto game detection.
+          </p>
+
+          <div class="promo-divider space-y-3 pt-6 border-t text-xs text-gray-200 mb-8">
+            <div class="promo-feat-wipe">
+              <div class="promo-feat-old flex items-center gap-2.5">
+                <span class="text-emerald-400 font-bold">✓</span>
+                <span>7-Day Free Trial</span>
+              </div>
+              <div class="promo-feat-new">
+                <span class="text-purple-400 font-bold text-sm">✓</span>
+                <span class="text-white font-bold">First Month Free (First 100 Users)</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="promo-check font-bold text-sm">✓</span>
+              <span>Unlimited Custom Live Profiles (.bcp)</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="promo-check font-bold text-sm">✓</span>
+              <span>Auto Game Detection &amp; In-Game Slider Overlay</span>
+            </div>
+            <div class="promo-feat-wipe">
+              <div class="promo-feat-old flex items-center gap-2.5">
+                <span class="text-emerald-400 font-bold">✓</span>
+                <span>Instant Whop license activation</span>
+              </div>
+              <div class="promo-feat-new">
+                <span class="promo-check font-bold text-sm">✓</span>
+                <span class="text-emerald-400 font-bold">1-Click claim inside Windows app</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Directional L->R CTA Button Wipe: Start 7-Day Free Trial -> Download Now -->
+        <a id="btn-monthly-promo-cta" href="https://github.com/KOUKOU221/BetterColorProfile/releases/latest/download/BetterColorProfileSetup.exe" target="_blank" rel="noopener noreferrer" download="BetterColorProfileSetup.exe" onclick="if(window.sound) sound.chord()" class="promo-cta-wrap relative z-10">
+          <span class="promo-cta-old">Start 7-Day Free Trial</span>
+          <span class="promo-cta-new">
+            <span>Download Now</span>
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-current" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </span>
+        </a>
+      </div>
+
+      <!-- Card 1 (SAVED STANDARD FALLBACK): Monthly ($2.49/mo + 7-Day Free Trial — Restored when MONTHLY_FIRST_100_PROMO_ACTIVE = false) -->
+      <div id="card-monthly-standard" class="hidden relative rounded-2xl bg-[#14161C] border border-[#2B2F3D] hover:border-[#3E4456] transition-all p-7 sm:p-8 flex flex-col justify-between shadow-xl group">
         <div>
           <div class="flex items-center justify-between mb-4">
             <span class="text-xs font-mono font-bold uppercase tracking-wider text-gray-400">Monthly</span>
@@ -833,25 +1342,21 @@
             <span class="text-sm text-gray-400 font-medium">/ month</span>
           </div>
           <p class="text-xs text-gray-400 mb-6 leading-relaxed">
-            Full access to custom profiles, 7-channel tuner, and in-game hotkeys.
+            Full calibration, custom profiles, live HUD overlay &amp; auto game detection.
           </p>
 
           <div class="space-y-3 pt-6 border-t border-white/10 text-xs text-gray-300 mb-8">
             <div class="flex items-center gap-2.5">
               <span class="text-emerald-400 font-bold">✓</span>
-              <span>7-Day 100% Free Trial</span>
+              <span>7-Day Free Trial</span>
             </div>
             <div class="flex items-center gap-2.5">
               <span class="text-emerald-400 font-bold">✓</span>
-              <span>Unlimited Custom Color Profiles</span>
+              <span>Unlimited Custom Live Profiles (.bcp)</span>
             </div>
             <div class="flex items-center gap-2.5">
               <span class="text-emerald-400 font-bold">✓</span>
-              <span>Real-Time 7-Slider Hardware Calibration</span>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <span class="text-emerald-400 font-bold">✓</span>
-              <span>Global In-Game Hotkeys &amp; HUD</span>
+              <span>Auto Game Detection &amp; In-Game Slider Overlay</span>
             </div>
             <div class="flex items-center gap-2.5">
               <span class="text-emerald-400 font-bold">✓</span>
@@ -865,93 +1370,75 @@
         </a>
       </div>
 
-      <!-- Card 2: Early Access Lifetime (MIDDLE - MOST POPULAR & BEST VALUE) -->
-      <div class="relative rounded-2xl bg-gradient-to-b from-[#221E14] via-[#1A1C26] to-[#12141C] border-2 border-amber-400 shadow-[0_0_70px_rgba(245,158,11,0.45)] ring-2 ring-amber-400/40 p-7 sm:p-8 flex flex-col justify-between transform md:-translate-y-4 md:scale-[1.03] group z-10">
+      <!-- Card 2: Lifetime Key ($19.99 -> $4.99 First 100 Users Directional L->R Morph + Continuous Amber Glow) -->
+      <div id="card-lifetime-featured" class="promo-morph-card relative rounded-2xl border-2 p-7 sm:p-8 flex flex-col justify-between transform md:-translate-y-2 group z-10">
+        <div class="promo-amber-curtain"></div>
+        <div class="promo-card-beam promo-card-beam-amber"></div>
+        <div class="lifetime-card-shine"></div>
         <!-- Floating Crown Badge -->
-        <div class="absolute -top-4 left-1/2 -translate-x-1/2 px-4 sm:px-5 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-black text-[11px] sm:text-xs font-black uppercase tracking-wider shadow-[0_0_30px_rgba(250,204,21,0.7)] ring-2 ring-white/30 flex items-center gap-1.5 whitespace-nowrap">
+        <div class="promo-floating-pill lifetime-crown-pill absolute -top-4 left-1/2 px-4 sm:px-5 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-black text-[11px] sm:text-xs font-black uppercase tracking-wider ring-2 ring-white/30 flex items-center gap-1.5 whitespace-nowrap z-10">
           <span>👑</span>
           <span>MOST POPULAR • BEST VALUE</span>
         </div>
 
-        <div>
+        <div class="relative z-10">
           <div class="flex items-center justify-between mb-4 mt-2">
-            <span class="text-xs font-mono font-black uppercase tracking-wider text-amber-300 flex items-center gap-1">
-              <span>★</span> Early Access
+            <span class="promo-label-title text-xs font-mono uppercase tracking-wider flex items-center gap-1">
+              <span>★</span> Lifetime Key
             </span>
-            <span class="px-3.5 py-1.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/60 text-sm sm:text-base font-black flex items-center gap-1.5 shadow-[0_0_18px_rgba(245,158,11,0.3)]">🔥 First 100 Users</span>
+            <div class="promo-badge-stage">
+              <span class="promo-badge-old px-2.5 py-0.5 rounded-full bg-white/10 text-gray-300 border border-white/15 text-xs font-bold whitespace-nowrap">Standard</span>
+              <span class="promo-badge-new lifetime-spots-pill px-3.5 py-1.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/60 text-sm sm:text-base font-black flex items-center gap-1.5 whitespace-nowrap">🔥 First 100 Users</span>
+            </div>
           </div>
-          <div class="flex items-baseline gap-2 mb-2">
-            <span class="text-4xl sm:text-5xl font-black text-white">$4.99</span>
-            <span class="text-sm font-bold text-amber-300">one-time</span>
-            <span class="text-xs font-mono text-gray-500 line-through">$19.99</span>
+
+          <!-- Directional L->R Price Morph: $19.99 one-time -> $4.99 one-time $19.99(struck) -->
+          <div class="promo-price-stage mb-2">
+            <div class="promo-price-old">
+              <span class="relative inline-block">
+                <span class="text-4xl font-black text-white">$19.99</span>
+                <span class="promo-strike-sweep promo-strike-sweep-amber"></span>
+              </span>
+              <span class="text-sm text-gray-400 font-medium">one-time</span>
+            </div>
+            <div class="promo-price-new">
+              <span class="text-4xl sm:text-5xl font-black text-white">$4.99</span>
+              <span class="text-sm font-bold text-amber-300">one-time</span>
+              <span class="text-xs font-mono text-gray-500 line-through">$19.99</span>
+            </div>
           </div>
+
           <p class="text-xs text-gray-300 mb-6 leading-relaxed">
             Pay once, keep forever. Zero monthly fees.
           </p>
 
-          <div class="space-y-3 pt-6 border-t border-amber-400/20 text-xs text-gray-200 mb-8">
+          <div class="promo-divider space-y-3 pt-6 border-t text-xs text-gray-200 mb-8">
             <div class="flex items-center gap-2.5">
-              <span class="text-amber-400 font-bold text-sm">✓</span>
+              <span class="promo-check-gold font-bold text-sm">✓</span>
               <span class="text-white font-bold">Permanent Lifetime License Key</span>
             </div>
             <div class="flex items-center gap-2.5">
-              <span class="text-amber-400 font-bold text-sm">✓</span>
+              <span class="promo-check-gold font-bold text-sm">✓</span>
               <span class="text-white font-bold">All Future Major Versions &amp; Updates</span>
             </div>
             <div class="flex items-center gap-2.5">
-              <span class="text-amber-400 font-bold text-sm">✓</span>
+              <span class="promo-check-gold font-bold text-sm">✓</span>
               <span>1-Click PC Hardware Transfer</span>
             </div>
             <div class="flex items-center gap-2.5">
-              <span class="text-amber-400 font-bold text-sm">✓</span>
+              <span class="promo-check-gold font-bold text-sm">✓</span>
               <span class="text-emerald-400 font-bold">Zero recurring charges forever</span>
             </div>
           </div>
         </div>
 
-        <a href="https://whop.com/better-885d/better-color-profile/" target="_blank" rel="noopener" class="w-full py-4 rounded-xl font-black text-center text-black bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:brightness-110 shadow-[0_0_35px_rgba(245,158,11,0.55)] hover:scale-[1.02] transition-all block text-sm sm:text-base flex items-center justify-center gap-2">
-          <span>Get Lifetime Key ($4.99)</span>
-          <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-current" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
-        </a>
-      </div>
-
-      <!-- Card 3: Standard Lifetime VIP -->
-      <div class="relative rounded-2xl bg-[#14161C] border border-[#2B2F3D] hover:border-[#3E4456] transition-all p-7 sm:p-8 flex flex-col justify-between shadow-xl group">
-        <div>
-          <div class="flex items-center justify-between mb-4">
-            <span class="text-xs font-mono font-bold uppercase tracking-wider text-gray-400">Lifetime VIP</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-gray-300 border border-white/15 text-xs font-bold">Standard</span>
-          </div>
-          <div class="flex items-baseline gap-2 mb-2">
-            <span class="text-4xl font-black text-white">$19.99</span>
-            <span class="text-sm text-gray-400 font-medium">one-time</span>
-          </div>
-          <p class="text-xs text-gray-400 mb-6 leading-relaxed">
-            Pay once, keep forever. Zero monthly fees, zero renewals, all future updates included for life.
-          </p>
-
-          <div class="space-y-3 pt-6 border-t border-white/10 text-xs text-gray-300 mb-8">
-            <div class="flex items-center gap-2.5">
-              <span class="text-amber-400 font-bold">✓</span>
-              <span>Lifetime License Key (Instant)</span>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <span class="text-amber-400 font-bold">✓</span>
-              <span>All Future Major Versions &amp; Updates</span>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <span class="text-amber-400 font-bold">✓</span>
-              <span>1-Click PC Hardware Transfer</span>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <span class="text-amber-400 font-bold">✓</span>
-              <span>Zero recurring charges forever</span>
-            </div>
-          </div>
-        </div>
-
-        <a href="https://whop.com/better-885d/better-color-profile/" target="_blank" rel="noopener" class="w-full py-3.5 rounded-xl font-bold text-center text-white bg-white/10 hover:bg-white/15 border border-white/15 transition-all block text-sm shadow-md">
-          Buy Lifetime License
+        <!-- Directional L->R CTA Button Wipe: Get Lifetime Key -> Get Lifetime Key ($4.99) ⚡ -->
+        <a href="https://whop.com/better-885d/better-color-profile/" target="_blank" rel="noopener" class="promo-cta-wrap lifetime-cta-btn relative z-10">
+          <span class="promo-cta-old">Get Lifetime Key</span>
+          <span class="promo-cta-new promo-cta-new-amber">
+            <span>Get Lifetime Key ($4.99)</span>
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-current" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+          </span>
         </a>
       </div>
 
@@ -2789,10 +3276,14 @@
       <!-- Plan Options List -->
       <div class="flex flex-col gap-3">
         
-        <!-- Option 1: Monthly ($2.49/mo, 7 day trial) -->
+        <!-- Option 1: Monthly (First 100 Users Promo / Saved $2.49/mo 7-day trial fallback) -->
         <label id="opt-monthly" class="plan-option-row relative flex items-center justify-between p-4 rounded-xl border-2 border-[#2B2F3D] bg-[#171921] cursor-pointer transition-all hover:bg-[#20242E]" onclick="selectPlan('monthly')">
           <input type="radio" name="plan" value="monthly" class="hidden" />
-          <div class="flex items-center gap-3">
+          <div id="opt-monthly-promo" class="flex items-center gap-2 flex-wrap">
+            <span class="text-base font-bold text-white"><span class="text-lg font-black text-white">$0</span> <span class="text-xs font-bold text-purple-300">for first month</span> <span class="text-xs font-mono text-gray-500 line-through">$2.49</span></span>
+            <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-400/50 text-[11px] font-bold flex items-center gap-1">🔥 First 100 Users</span>
+          </div>
+          <div id="opt-monthly-standard" class="hidden flex items-center gap-3">
             <span class="text-base font-bold text-white"><span class="text-lg font-black text-white">$2.49</span> <span class="text-xs font-normal text-gray-400">/ month</span></span>
             <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold flex items-center gap-1">🎁 7 day trial</span>
           </div>
@@ -3192,6 +3683,124 @@
       }
     }
 
+    // Set to false when First-100 promo ends to immediately restore standard $2.49/mo + 7-Day Free Trial UI
+    const MONTHLY_FIRST_100_PROMO_ACTIVE = true;
+    const SETUP_DOWNLOAD_URL = "https://github.com/KOUKOU221/BetterColorProfile/releases/latest/download/BetterColorProfileSetup.exe";
+
+    function setupPromoMorphLoop(cardEl, initialDelayMs) {
+      if (!cardEl || cardEl.dataset.promoObserved) return;
+      cardEl.dataset.promoObserved = "1";
+      const CYCLE_HOLD_MS = 6100; // ~1.5s sweep + ~4.6s hold (~7.2s loop)
+      let isVisible = false;
+      let isHovered = false;
+      let cycleRunning = false;
+      let cycleTimer = null;
+
+      const clearLoopTimers = () => {
+        if (cycleTimer) { clearTimeout(cycleTimer); cycleTimer = null; }
+      };
+
+      const runCycle = (delayMs) => {
+        clearLoopTimers();
+        if (!isVisible) { cycleRunning = false; return; }
+        cycleRunning = true;
+
+        cycleTimer = setTimeout(() => {
+          if (!isVisible) { cycleRunning = false; return; }
+          cardEl.classList.remove("promo-resetting");
+          void cardEl.offsetWidth;
+          cardEl.classList.add("promo-morphed");
+
+          const scheduleReset = () => {
+            cycleTimer = setTimeout(() => {
+              if (!isVisible) { cycleRunning = false; return; }
+              if (isHovered) {
+                scheduleReset();
+                return;
+              }
+              cardEl.classList.add("promo-resetting");
+              cardEl.classList.remove("promo-morphed");
+
+              cycleTimer = setTimeout(() => {
+                cardEl.classList.remove("promo-resetting");
+                void cardEl.offsetWidth;
+                if (isVisible) runCycle(550);
+                else cycleRunning = false;
+              }, 500);
+            }, isHovered ? 900 : CYCLE_HOLD_MS);
+          };
+
+          scheduleReset();
+        }, delayMs);
+      };
+
+      cardEl.addEventListener("mouseenter", () => { isHovered = true; });
+      cardEl.addEventListener("mouseleave", () => { isHovered = false; });
+
+      const startObserver = () => {
+        if ("IntersectionObserver" in window) {
+          const obs = new IntersectionObserver((entries) => {
+            entries.forEach(ent => {
+              if (ent.isIntersecting && ent.boundingClientRect.height > 120) {
+                isVisible = true;
+                if (!cycleRunning) {
+                  runCycle(cardEl.classList.contains("promo-morphed") ? 0 : initialDelayMs);
+                }
+              } else if (!ent.isIntersecting) {
+                isVisible = false;
+                clearLoopTimers();
+                cycleRunning = false;
+                cardEl.classList.remove("promo-morphed", "promo-resetting");
+              }
+            });
+          }, { threshold: 0.25 });
+          obs.observe(cardEl);
+        } else {
+          isVisible = true;
+          runCycle(initialDelayMs);
+        }
+      };
+
+      if (document.readyState === "complete") {
+        setTimeout(startObserver, 120);
+      } else {
+        window.addEventListener("load", () => setTimeout(startObserver, 120), { once: true });
+      }
+    }
+
+    function applyMonthlyPromoMode() {
+      const cardPromo = document.getElementById("card-monthly-promo");
+      const cardStd = document.getElementById("card-monthly-standard");
+      const cardLifetime = document.getElementById("card-lifetime-featured");
+      const headline = document.getElementById("pricing-headline");
+      const sub = document.getElementById("pricing-sub");
+      const optPromo = document.getElementById("opt-monthly-promo");
+      const optStd = document.getElementById("opt-monthly-standard");
+
+      if (MONTHLY_FIRST_100_PROMO_ACTIVE) {
+        if (cardPromo) cardPromo.classList.remove("hidden");
+        if (cardStd) cardStd.classList.add("hidden");
+        if (optPromo) optPromo.classList.remove("hidden");
+        if (optStd) optStd.classList.add("hidden");
+        if (headline) headline.textContent = "Full Hardware Calibration. First Month Free.";
+        if (sub) {
+          sub.innerHTML = 'First 100 users get the first month completely free (<span class="text-purple-300 font-semibold">$0 first month</span>, then $2.49/mo) &mdash; or grab Lifetime access below.';
+        }
+        setupPromoMorphLoop(cardPromo, 420);
+        setupPromoMorphLoop(cardLifetime, 620);
+      } else {
+        if (cardPromo) cardPromo.classList.add("hidden");
+        if (cardStd) cardStd.classList.remove("hidden");
+        if (optPromo) optPromo.classList.add("hidden");
+        if (optStd) optStd.classList.remove("hidden");
+        if (headline) headline.textContent = "Full Hardware Calibration. 7-Day Free Trial.";
+        if (sub) sub.textContent = "Every plan includes full feature access. Subscriptions include a 7-day free trial cancelable in 1 click via your Whop dashboard.";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", applyMonthlyPromoMode);
+    applyMonthlyPromoMode();
+
     function selectPlan(planKey) {
       selectedPlanKey = planKey;
       const planKeys = ["monthly", "yearly", "lifetime"];
@@ -3227,6 +3836,10 @@
     }
 
     function continueToCheckout() {
+      if (MONTHLY_FIRST_100_PROMO_ACTIVE && selectedPlanKey === "monthly") {
+        window.open(SETUP_DOWNLOAD_URL, "_blank", "noopener,noreferrer");
+        return;
+      }
       const url = WHOP_CHECKOUT_PLANS[selectedPlanKey] || WHOP_CHECKOUT_PLANS.yearly;
       window.open(url, "_blank", "noopener,noreferrer");
     }
