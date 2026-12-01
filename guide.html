@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Better Color Profile • Quick Guide</title>
+  <title>Better Color Profile • User Guide &amp; Safety Architecture</title>
   <link rel="icon" type="image/x-icon" href="assets/app.ico">
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -37,200 +37,458 @@
     }
     * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
     body { background-color: #08090C; color: #F1F5F9; margin: 0; overflow-x: hidden; }
-    .glass-panel { background: rgba(17, 19, 24, 0.92); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55); }
-    .glass-card { background: rgba(22, 25, 34, 0.90); border: 1px solid rgba(255, 255, 255, 0.07); transition: border-color 0.2s ease; }
-    .glass-card:hover { border-color: rgba(250, 204, 21, 0.28); }
+    .glass-panel {
+      background: rgba(17, 19, 24, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(14px);
+    }
+    .glass-card {
+      background: rgba(22, 25, 34, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(250, 204, 21, 0.34);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
     .theme-accent { color: var(--accent); }
     .theme-bg { background-color: var(--accent); }
     .kbd-badge {
-      display: inline-flex; align-items: center; padding: 0.2rem 0.55rem;
+      display: inline-flex; align-items: center; padding: 0.25rem 0.6rem;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.75rem; font-weight: 700; color: #FACC15;
-      background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.30);
-      border-radius: 0.45rem; white-space: nowrap;
+      background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.35);
+      border-bottom-width: 2.5px;
+      border-radius: 0.48rem; white-space: nowrap;
+      transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.2s ease;
+    }
+    .shortcut-row:hover .kbd-badge {
+      transform: translateY(-1px);
+      background: rgba(250, 204, 21, 0.22);
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.25);
     }
     details[open] .faq-chevron { transform: rotate(180deg); }
+    details[open] .faq-body { animation: faqSlideDown 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes faqSlideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     summary::-webkit-details-marker { display: none; }
+
+    /* Drifting ambient orbs */
     .glow-orb { position: fixed; border-radius: 9999px; opacity: 0.12; pointer-events: none; z-index: 0; }
+    .glow-orb-a { animation: orbDriftA 18s ease-in-out infinite alternate; }
+    .glow-orb-b { animation: orbDriftB 22s ease-in-out infinite alternate; }
+    @keyframes orbDriftA {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(45px, 28px) scale(1.08); }
+    }
+    @keyframes orbDriftB {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(-40px, -32px) scale(1.1); }
+    }
+
+    /* Scroll-triggered reveal choreography */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(26px) scale(0.988);
+      transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .hero-enter {
+      animation: heroRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .hero-enter-delay-1 { animation-delay: 0.08s; }
+    .hero-enter-delay-2 { animation-delay: 0.16s; }
+    .hero-enter-delay-3 { animation-delay: 0.24s; }
+    @keyframes heroRise {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Pipeline animated signal packets */
+    .pipe-track {
+      position: relative;
+      height: 3px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(16, 185, 129, 0.18);
+    }
+    .pipe-track::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; left: 0;
+      width: 42%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #34D399, #FACC15, transparent);
+      animation: pipeFlow 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes pipeFlow {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(270%); }
+    }
+    .pipe-track-blocked {
+      position: relative;
+      height: 3px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(239, 68, 68, 0.18);
+    }
+    .pipe-track-blocked::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; left: 0;
+      width: 35%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #EF4444, transparent);
+      animation: pipeBlocked 2.2s ease-in-out infinite;
+    }
+    @keyframes pipeBlocked {
+      0% { transform: translateX(-100%); opacity: 0.4; }
+      55% { transform: translateX(135%); opacity: 1; }
+      72% { transform: translateX(120%); opacity: 0.2; }
+      100% { transform: translateX(120%); opacity: 0; }
+    }
+
+    .nav-pill.active {
+      background: rgba(250, 204, 21, 0.16);
+      color: #FDE047;
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-section { opacity: 1; transform: none; transition: none; }
+      .hero-enter, .glow-orb-a, .glow-orb-b, .pipe-track::after, .pipe-track-blocked::after { animation: none !important; }
+    }
   </style>
 </head>
 <body class="selection:bg-amber-400 selection:text-black font-sans">
 
-  <div class="glow-orb" style="top:-12%; left:14%; width:560px; height:560px; background:radial-gradient(circle, var(--accent) 0%, transparent 70%);"></div>
-  <div class="glow-orb" style="bottom:10%; right:6%; width:560px; height:560px; background:radial-gradient(circle, #EAB308 0%, transparent 70%);"></div>
+  <!-- Top Reading Progress -->
+  <div id="guide-scroll-progress" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-amber-400 via-yellow-300 to-purple-500 z-50 transition-all duration-75 w-0"></div>
+
+  <!-- Ambient Orbs -->
+  <div class="glow-orb glow-orb-a" style="top:-12%; left:10%; width:540px; height:540px; background:radial-gradient(circle, var(--accent) 0%, transparent 70%);"></div>
+  <div class="glow-orb glow-orb-b" style="bottom:8%; right:6%; width:560px; height:560px; background:radial-gradient(circle, #10B981 0%, transparent 70%);"></div>
 
   <!-- STICKY HEADER -->
-  <header class="sticky top-4 z-40 max-w-5xl mx-auto px-4">
-    <div class="glass-panel rounded-2xl p-3 md:px-5 flex items-center justify-between gap-4">
-      <a href="index.html" class="flex items-center gap-3 group">
+  <header class="sticky top-4 z-40 max-w-6xl mx-auto px-4">
+    <div class="glass-panel rounded-2xl p-3 md:px-5 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-3 group shrink-0">
         <img src="assets/app_logo.png" alt="Better Color Profile" class="w-9 h-9 rounded-xl border border-white/10 group-hover:scale-105 transition-transform" />
         <div>
           <div class="flex items-center gap-2">
             <span class="font-black text-base sm:text-lg text-white tracking-tight">Better Color <span class="theme-accent">Profile</span></span>
-            <span class="hidden sm:inline-flex text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-gray-300">v2.20.4</span>
+            <span class="hidden sm:inline-flex text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 font-bold">USER GUIDE</span>
           </div>
-          <span class="text-[10px] text-gray-400 hidden md:block">Quick Guide &amp; Troubleshooting</span>
+          <span class="text-[10px] text-gray-400 hidden md:block">Zero-Injection Architecture, Workflow &amp; Fixes</span>
         </div>
       </a>
 
-      <a href="index.html" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 bg-white/5 hover:bg-white/10 text-gray-200 hover:text-white transition-all flex items-center gap-2">
+      <!-- Quick Section Jump Pills -->
+      <nav class="hidden lg:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="#safety" class="nav-pill px-3 py-1.5 rounded-xl border border-white/10 text-gray-300 hover:text-white hover:bg-white/5 transition-all">Zero Injection</a>
+        <a href="#window-detection" class="nav-pill px-3 py-1.5 rounded-xl border border-white/10 text-gray-300 hover:text-white hover:bg-white/5 transition-all">Auto Game Detection</a>
+        <a href="#shortcuts" class="nav-pill px-3 py-1.5 rounded-xl border border-white/10 text-gray-300 hover:text-white hover:bg-white/5 transition-all">In-Game Overlay</a>
+        <a href="#faq" class="nav-pill px-3 py-1.5 rounded-xl border border-white/10 text-gray-300 hover:text-white hover:bg-white/5 transition-all">FAQ &amp; Discord</a>
+      </nav>
+
+      <a href="index.html" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 bg-white/5 hover:bg-white/10 text-gray-200 hover:text-white transition-all flex items-center gap-2 shrink-0">
         <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-        <span>Go Back</span>
+        <span>Back to Site</span>
       </a>
     </div>
   </header>
 
-  <!-- COMPACT HERO -->
-  <section class="relative pt-10 pb-6 px-4 text-center z-10 max-w-4xl mx-auto">
-    <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-3">
-      Quick <span class="theme-accent">Guide</span>
+  <!-- HERO -->
+  <section class="relative pt-12 pb-8 px-4 text-center z-10 max-w-4xl mx-auto">
+    <div class="hero-enter inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/25 text-xs font-mono font-bold text-amber-300 mb-4">
+      📖 INTERACTIVE DOCUMENTATION &amp; ARCHITECTURE
+    </div>
+    <h1 class="hero-enter hero-enter-delay-1 text-3xl sm:text-5xl font-black text-white tracking-tight mb-4">
+      Setup, Safety &amp; <span class="theme-accent">User Guide</span>
     </h1>
-    <p class="text-sm sm:text-base text-gray-400 max-w-xl mx-auto">
-      Everything you need to calibrate, switch profiles without conflicts, and fix common display issues.
+    <p class="hero-enter hero-enter-delay-2 text-sm sm:text-base text-gray-400 max-w-2xl mx-auto mb-6 leading-relaxed">
+      Understand how hardware GPU calibration stays 100% anti-cheat safe, dial in per-game auto switching, and use the live in-game slider overlay.
     </p>
+    <div class="hero-enter hero-enter-delay-3 flex flex-wrap items-center justify-center gap-2.5 text-xs">
+      <a href="#safety" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold hover:bg-emerald-500/25 transition-all">🛡️ Why It Never Touches Game Files</a>
+      <a href="#window-detection" class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-gray-200 font-semibold hover:border-amber-400/40 transition-all">🎯 Link Games Automatically</a>
+      <a href="#shortcuts" class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-gray-200 font-semibold hover:border-amber-400/40 transition-all">🛸 Live Overlay Controls</a>
+    </div>
   </section>
 
-  <!-- MAIN CHEAT SHEET -->
-  <main class="max-w-5xl mx-auto px-4 pb-16 relative z-10 space-y-6">
+  <!-- MAIN CONTENT -->
+  <main class="max-w-6xl mx-auto px-4 pb-20 relative z-10 space-y-10">
 
-    <!-- 1. WINDOW DETECTION & LINKED PROFILE CYCLING -->
-    <section id="window-detection" class="glass-panel rounded-2xl p-6 border border-white/10 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h2 class="text-lg font-black text-white">Window Detection &amp; Linked Cycling</h2>
-          <p class="text-xs text-gray-400">Profiles activate automatically by foreground executable — no manual hotkey juggling needed.</p>
+    <!-- 1. ZERO GAME INJECTION & ANTI-CHEAT SAFETY ARCHITECTURE (Moved cleanly from Showcase) -->
+    <section id="safety" class="reveal-section glass-panel rounded-3xl p-6 sm:p-8 border border-emerald-500/20 space-y-8 scroll-mt-24">
+      <div class="text-center max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-xs font-mono font-bold text-emerald-400 mb-3">
+          🛡️ USES OFFICIAL WINDOWS DISPLAY &amp; CALIBRATION APIS
         </div>
-        <span class="px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-mono font-bold shrink-0">DEFAULT MODE</span>
+        <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+          Zero Game Injection.
+        </h2>
+        <p class="text-sm sm:text-base text-gray-300 mt-3 font-normal">
+          Calibrate your display at the hardware level without touching game files, render hooks, or memory.
+        </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="glass-card rounded-xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="font-bold text-white text-sm">Auto Window Detection</h3>
-            <span class="px-2 py-0.5 rounded-full bg-sky-400/15 border border-sky-400/35 text-sky-300 text-[10px] font-mono font-bold">AUTOMATIC</span>
+      <!-- Animated Signal Pipeline Strip -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-[#0D131B] border border-emerald-500/30 p-4 space-y-3">
+          <div class="flex items-center justify-between text-[11px] font-mono">
+            <span class="font-bold text-emerald-400">BETTER COLOR PROFILE PIPELINE</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold">0% FPS Loss</span>
           </div>
-          <ul class="text-xs text-gray-300 space-y-1.5 list-disc pl-4">
-            <li>Right-click any profile (or click <strong class="text-white">Link Game / Window</strong> on its card) to pick an open window or <code class="font-mono text-amber-300">Browse .exe...</code>.</li>
-            <li>Matches strictly by foreground process/executable and automatically reverts to <strong class="text-white">Default Profile</strong> when you alt-tab or close the app.</li>
+          <div class="flex items-center gap-2 text-[11px] font-mono">
+            <span class="px-2.5 py-1.5 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-300 font-bold shrink-0">BCP App</span>
+            <div class="pipe-track flex-1"></div>
+            <span class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gray-200 shrink-0">Windows API</span>
+            <div class="pipe-track flex-1"></div>
+            <span class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold shrink-0">GPU LUT</span>
+          </div>
+          <p class="text-[11px] text-gray-400">Calls <code class="text-emerald-300">mscms.dll</code> &amp; <code class="text-emerald-300">gdi32!SetDeviceGammaRamp</code> directly on display hardware — games stay untouched.</p>
+        </div>
+
+        <div class="rounded-2xl bg-[#151116] border border-red-500/25 p-4 space-y-3">
+          <div class="flex items-center justify-between text-[11px] font-mono">
+            <span class="font-bold text-red-400">SHADER / DLL INJECTOR PIPELINE</span>
+            <span class="px-2 py-0.5 rounded-full bg-red-500/15 text-red-300 font-bold">High Risk</span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-mono">
+            <span class="px-2.5 py-1.5 rounded-lg bg-red-500/15 border border-red-500/30 text-red-300 font-bold shrink-0">Injector</span>
+            <div class="pipe-track-blocked flex-1"></div>
+            <span class="px-2 py-1 rounded-lg bg-red-500/20 border border-red-400/40 text-red-300 font-bold shrink-0">✕ Hook</span>
+            <div class="pipe-track-blocked flex-1"></div>
+            <span class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gray-400 shrink-0">Anti-Cheat</span>
+          </div>
+          <p class="text-[11px] text-gray-400">Forces foreign DLL hooks into DirectX/Vulkan/OpenGL render passes, adding input lag and tripping anti-cheat.</p>
+        </div>
+      </div>
+
+      <!-- Comparison Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Safe Architecture Card -->
+        <div class="glass-card p-6 sm:p-7 rounded-2xl bg-[#10141D] border-2 border-emerald-500/30 relative">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-mono font-bold text-emerald-400 uppercase tracking-widest">BETTER COLOR PROFILE</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold">Tournament Safe</span>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">Hardware GPU LUT &amp; Windows API</h3>
+          <ul class="space-y-3 text-xs sm:text-sm text-gray-300">
+            <li class="flex items-start gap-2.5">
+              <span class="text-emerald-400 font-bold">✓</span>
+              <span><strong>Zero Game Hooks:</strong> Never touches DirectX, Vulkan, or OpenGL pipelines.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-emerald-400 font-bold">✓</span>
+              <span><strong>Official Microsoft APIs:</strong> Interacts through <code>mscms.dll</code> and <code>gdi32!SetDeviceGammaRamp</code>.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-emerald-400 font-bold">✓</span>
+              <span><strong>Anti-Cheat Safe:</strong> Fully compatible alongside Vanguard, BattlEye, EAC, VAC, and Ricochet — zero process injection or memory scanning.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-emerald-400 font-bold">✓</span>
+              <span><strong>Zero Performance Impact:</strong> Applied directly by GPU display hardware with zero FPS loss.</span>
+            </li>
           </ul>
         </div>
 
-        <div class="glass-card rounded-xl p-4 space-y-2.5">
+        <!-- Risky Injectors Card -->
+        <div class="glass-card p-6 sm:p-7 rounded-2xl bg-[#141216] border border-red-500/25 relative">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-mono font-bold text-red-400 uppercase tracking-widest">TRADITIONAL INJECTORS (RESHADE, ETC.)</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-bold">High Ban Risk</span>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2">How Injected Tools Risk Your Account</h3>
+          <p class="text-xs text-red-300/80 mb-4 leading-relaxed">
+            Other utilities (ReShade, SweetFX, shader injectors) rely on intrusive methods that trigger anti-cheat engines:
+          </p>
+          <ul class="space-y-3 text-xs sm:text-sm text-gray-400">
+            <li class="flex items-start gap-2.5">
+              <span class="text-red-400 font-bold">✕</span>
+              <span><strong>Process &amp; DLL Injections:</strong> Inject hooks directly into game memory and render chains.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-red-400 font-bold">✕</span>
+              <span><strong>Anti-Cheat Bans &amp; Flags:</strong> Kernel anti-cheats actively block or flag foreign hooks inside protected executables.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-red-400 font-bold">✕</span>
+              <span><strong>Input Delay &amp; Framerate Drops:</strong> Software shader passes add frame time and micro-stutters.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-red-400 font-bold">✕</span>
+              <span><strong>Game Crashes on Patches:</strong> Competing injectors frequently break after game engine updates.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. AUTO GAME DETECTION & LINKED CYCLING -->
+    <section id="window-detection" class="reveal-section glass-panel rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6 scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-mono font-bold text-sky-400 uppercase tracking-wider">AUTOMATIC WORKFLOW</span>
+          <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">Auto Game Detection &amp; Linked Cycling</h2>
+          <p class="text-xs sm:text-sm text-gray-400 mt-1">Profiles load automatically by foreground game executable — zero manual switching needed.</p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-xs font-mono font-bold shrink-0 self-start sm:self-center">DEFAULT MODE</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="glass-card rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="font-bold text-white text-sm">Cycle Linked Profiles</h3>
+            <h3 class="font-bold text-white text-base">1. Auto Game Switching</h3>
+            <span class="px-2.5 py-0.5 rounded-full bg-sky-400/15 border border-sky-400/35 text-sky-300 text-[10px] font-mono font-bold">AUTOMATIC</span>
+          </div>
+          <ul class="text-xs sm:text-sm text-gray-300 space-y-2 list-disc pl-4 leading-relaxed">
+            <li>Right-click any profile (or click <strong class="text-white">Link Game / Window</strong> on its card) to pick an active game or <code class="font-mono text-amber-300">Browse .exe...</code>.</li>
+            <li>Applies instantly per monitor when you launch or alt-tab into the game, and smoothly reverts to your <strong class="text-white">Default Profile</strong> when you minimize or close it.</li>
+          </ul>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white text-base">2. Cycle Linked Game Presets</h3>
             <span class="kbd-badge">Ctrl + Shift + C</span>
           </div>
-          <ul class="text-xs text-gray-300 space-y-1.5 list-disc pl-4">
-            <li>Link <strong class="text-white">2 or more profiles</strong> to the same game or window, then press <span class="font-mono text-amber-300">Ctrl + Shift + C</span> in-game to swap between only those linked profiles.</li>
-            <li>Customize or remove the shortcut in <strong class="text-white">Options → Window Detection</strong> (<span class="font-mono text-amber-300">✕</span> or <span class="font-mono text-amber-300">Esc</span> disables cycling).</li>
+          <ul class="text-xs sm:text-sm text-gray-300 space-y-2 list-disc pl-4 leading-relaxed">
+            <li>Link <strong class="text-white">2 or more profiles</strong> (for example Day vs Night maps) to the same game executable, then press <span class="font-mono text-amber-300">Ctrl + Shift + C</span> in-game to swap between only those linked presets.</li>
+            <li>Customize or clear the shortcut anytime in <strong class="text-white">Options &rarr; Window Detection</strong>.</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- 2. KEYBOARD SHORTCUTS CHEAT SHEET -->
-    <section id="shortcuts" class="glass-panel rounded-2xl p-6 border border-white/10 space-y-4">
+    <!-- 3. LIVE IN-GAME SLIDER OVERLAY -->
+    <section id="shortcuts" class="reveal-section glass-panel rounded-3xl p-6 sm:p-8 border border-white/10 space-y-6 scroll-mt-24">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 class="text-lg font-black text-white">Keyboard Shortcuts Cheat Sheet</h2>
-          <p class="text-xs text-gray-400">Adjust colors live in-game without alt-tabbing via the HUD Overlay.</p>
+          <span class="text-[11px] font-mono font-bold text-purple-400 uppercase tracking-wider">MID-MATCH TUNING</span>
+          <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">Live In-Game Slider Overlay</h2>
+          <p class="text-xs sm:text-sm text-gray-400 mt-1">Fine-tune sliders directly on top of your game without alt-tabbing.</p>
         </div>
-        <span class="text-xs text-gray-400 font-mono">Open / Close Overlay: <span class="kbd-badge">Ctrl + Enter</span></span>
+        <span class="text-xs text-gray-300 font-mono">Open / Close Overlay: <span class="kbd-badge ml-1">Ctrl + Enter</span></span>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5">
-          <span class="text-gray-300 font-medium">Select Slider</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm">
+        <div class="shortcut-row glass-card flex items-center justify-between p-3.5 rounded-xl">
+          <span class="text-gray-200 font-medium">Select Slider</span>
           <span class="kbd-badge">Ctrl + [↑ ↓]</span>
         </div>
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5">
-          <span class="text-gray-300 font-medium">Coarse Adjust (±5%)</span>
+        <div class="shortcut-row glass-card flex items-center justify-between p-3.5 rounded-xl">
+          <span class="text-gray-200 font-medium">Coarse Adjust (±5%)</span>
           <span class="kbd-badge">Ctrl + [← →]</span>
         </div>
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5">
-          <span class="text-gray-300 font-medium">Fine Tune (±1%)</span>
+        <div class="shortcut-row glass-card flex items-center justify-between p-3.5 rounded-xl">
+          <span class="text-gray-200 font-medium">Fine Tune (±1%)</span>
           <span class="kbd-badge">Ctrl + Shift + [← →]</span>
         </div>
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5">
-          <span class="text-gray-300 font-medium">Save Active Profile</span>
+        <div class="shortcut-row glass-card flex items-center justify-between p-3.5 rounded-xl">
+          <span class="text-gray-200 font-medium">Save Active Profile</span>
           <span class="kbd-badge">Ctrl + S</span>
         </div>
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5">
-          <span class="text-gray-300 font-medium">Save New Profile</span>
+        <div class="shortcut-row glass-card flex items-center justify-between p-3.5 rounded-xl">
+          <span class="text-gray-200 font-medium">Save New Profile</span>
           <span class="kbd-badge">Ctrl + Shift + S</span>
         </div>
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5">
-          <span class="text-gray-300 font-medium">Clear Key (Capture Box)</span>
-          <span class="kbd-badge">Esc</span>
+        <div class="shortcut-row glass-card flex items-center justify-between p-3.5 rounded-xl">
+          <span class="text-gray-200 font-medium">Cycle Linked Presets</span>
+          <span class="kbd-badge">Ctrl + Shift + C</span>
         </div>
       </div>
     </section>
 
-    <!-- 3. FAQ & TROUBLESHOOTING + COMMUNITY -->
-    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+    <!-- 4. FAQ & OFFICIAL DISCORD -->
+    <div id="faq" class="reveal-section grid grid-cols-1 lg:grid-cols-5 gap-6 scroll-mt-24">
 
       <!-- FAQ (3 cols) -->
-      <section id="faq" class="lg:col-span-3 glass-panel rounded-2xl p-6 border border-white/10 space-y-3">
-        <h2 class="text-lg font-black text-white">FAQ &amp; Fixes</h2>
+      <section class="lg:col-span-3 glass-panel rounded-3xl p-6 sm:p-7 border border-white/10 space-y-3.5">
+        <h2 class="text-xl font-black text-white mb-2">FAQ &amp; Common Fixes</h2>
 
-        <details open class="glass-card rounded-xl p-3.5 group">
+        <details open class="glass-card rounded-xl p-4 group">
+          <summary class="flex items-center justify-between gap-2 cursor-pointer font-bold text-white text-xs sm:text-sm list-none">
+            <span>How do I claim my Free First Month (First 100 Users)?</span>
+            <svg class="faq-chevron w-4 h-4 text-amber-400 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <p class="faq-body mt-2.5 text-xs sm:text-sm text-gray-400 leading-relaxed">
+            Open the installed Windows app and click <strong class="text-purple-300">Claim 1 Month Free via Discord</strong> on the activation screen. Authorize your Discord account (no credit card needed) to unlock 30 days automatically.
+          </p>
+        </details>
+
+        <details class="glass-card rounded-xl p-4 group">
           <summary class="flex items-center justify-between gap-2 cursor-pointer font-bold text-white text-xs sm:text-sm list-none">
             <span>Is Better Color Profile anti-cheat safe?</span>
             <svg class="faq-chevron w-4 h-4 text-amber-400 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
           </summary>
-          <p class="mt-2 text-xs text-gray-400 leading-relaxed">
-            Yes. It writes strictly to the Windows display LUT via <code class="font-mono text-gray-300">SetDeviceGammaRamp</code> and <code class="font-mono text-gray-300">mscms.dll</code>. No game memory reads, no DLL injection, and no kernel drivers (Vanguard, EAC, BattlEye, Ricochet compatible).
+          <p class="faq-body mt-2.5 text-xs sm:text-sm text-gray-400 leading-relaxed">
+            Yes. It writes strictly to your Windows display LUT via <code class="font-mono text-gray-300">SetDeviceGammaRamp</code> and <code class="font-mono text-gray-300">mscms.dll</code> — zero game memory reads, zero DLL injection, zero kernel drivers (Vanguard, EAC, BattlEye, VAC, Ricochet safe).
           </p>
         </details>
 
-        <details class="glass-card rounded-xl p-3.5 group">
+        <details class="glass-card rounded-xl p-4 group">
           <summary class="flex items-center justify-between gap-2 cursor-pointer font-bold text-white text-xs sm:text-sm list-none">
             <span>How do I restore my factory monitor colors?</span>
             <svg class="faq-chevron w-4 h-4 text-amber-400 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
           </summary>
-          <p class="mt-2 text-xs text-gray-400 leading-relaxed">
-            Apply <strong class="text-white">Default Profile</strong> in the sidebar or right-click the tray icon and select <strong class="text-white">Default Profile</strong>. Your original Windows sRGB profile stays read-only.
+          <p class="faq-body mt-2.5 text-xs sm:text-sm text-gray-400 leading-relaxed">
+            Click <strong class="text-white">Default Profile</strong> in the sidebar or right-click the system tray icon and select <strong class="text-white">Default Profile</strong>. Your original Windows sRGB profile remains untouched.
           </p>
         </details>
 
-        <details class="glass-card rounded-xl p-3.5 group">
+        <details class="glass-card rounded-xl p-4 group">
           <summary class="flex items-center justify-between gap-2 cursor-pointer font-bold text-white text-xs sm:text-sm list-none">
-            <span>How do I move my license key to a new PC?</span>
+            <span>How do I transfer a purchased license key to a new PC?</span>
             <svg class="faq-chevron w-4 h-4 text-amber-400 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
           </summary>
-          <p class="mt-2 text-xs text-gray-400 leading-relaxed">
-            Click <strong class="text-white">Recover My Key</strong> at the bottom of the homepage to verify your email and reset your machine binding.
+          <p class="faq-body mt-2.5 text-xs sm:text-sm text-gray-400 leading-relaxed">
+            Enter your key on the new PC and follow the 6-digit email verification prompt to transfer your seat automatically, or use <strong class="text-white">Recover My Key</strong> on the homepage if you lost it.
           </p>
         </details>
       </section>
 
-      <!-- COMMUNITY (2 cols) -->
-      <section id="community" class="lg:col-span-2 glass-panel rounded-2xl p-6 border border-[#5865F2]/30 bg-gradient-to-b from-[#5865F2]/10 to-transparent flex flex-col justify-between gap-4">
-        <div class="space-y-3">
-          <h2 class="text-lg font-black text-white">Official Discord</h2>
-          <p class="text-xs text-gray-300">Share monitor presets, download game Share Codes, and get support.</p>
+      <!-- OFFICIAL DISCORD (2 cols) -->
+      <section id="community" class="lg:col-span-2 glass-panel rounded-3xl p-6 sm:p-7 border border-[#5865F2]/35 bg-gradient-to-b from-[#5865F2]/15 to-transparent flex flex-col justify-between gap-5">
+        <div class="space-y-3.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5865F2]/20 border border-[#5865F2]/40 text-xs font-mono font-bold text-[#A5B4FC]">
+            💬 OFFICIAL COMMUNITY
+          </div>
+          <h2 class="text-xl font-black text-white">Better Color Profile Discord</h2>
+          <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">Grab community presets for CS2, Tarkov, Arena Breakout &amp; Rust, claim launch promos, or get quick setup help.</p>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 text-xs">
-            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+          <div class="space-y-2 text-xs">
+            <div class="glass-card p-3 rounded-xl flex items-center justify-between gap-2">
               <span class="font-bold text-white">#announcements</span>
-              <span class="text-gray-400 text-[11px]">Releases &amp; updates</span>
+              <span class="text-gray-400">Releases &amp; updates</span>
             </div>
-            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+            <div class="glass-card p-3 rounded-xl flex items-center justify-between gap-2">
               <span class="font-bold text-white">#profile-sharing</span>
-              <span class="text-gray-400 text-[11px]">Game presets &amp; .icc</span>
+              <span class="text-gray-400">Game presets &amp; .bcp</span>
             </div>
-            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+            <div class="glass-card p-3 rounded-xl flex items-center justify-between gap-2">
               <span class="font-bold text-white">#support</span>
-              <span class="text-gray-400 text-[11px]">Setup troubleshooting</span>
+              <span class="text-gray-400">Setup troubleshooting</span>
             </div>
-            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+            <div class="glass-card p-3 rounded-xl flex items-center justify-between gap-2">
               <span class="font-bold text-white">#feature-requests</span>
-              <span class="text-gray-400 text-[11px]">Suggest improvements</span>
+              <span class="text-gray-400">Suggest improvements</span>
             </div>
           </div>
         </div>
 
-        <a href="https://discord.gg/eeVBnK7Hmg" target="_blank" rel="noopener" class="w-full py-2.5 px-4 rounded-xl font-bold text-white bg-[#5865F2] hover:bg-[#4752c4] transition-all shadow-lg text-xs flex items-center justify-center gap-2">
+        <a href="https://discord.gg/eeVBnK7Hmg" target="_blank" rel="noopener" class="w-full py-3 px-4 rounded-xl font-bold text-white bg-[#5865F2] hover:bg-[#4752c4] hover:scale-[1.02] transition-all shadow-[0_0_25px_rgba(88,101,242,0.45)] text-xs sm:text-sm flex items-center justify-center gap-2">
           <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
           <span>Join Better Color Profile Discord</span>
         </a>
@@ -241,7 +499,7 @@
 
   <!-- FOOTER -->
   <footer class="py-8 px-4 border-t border-white/10 text-center text-xs text-gray-400 relative z-10">
-    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-2">
         <img src="assets/app_logo.png" alt="Logo" class="w-5 h-5 rounded-md opacity-80" />
         <span class="font-bold text-white">Better Color Profile</span>
@@ -256,6 +514,49 @@
       </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      const bar = document.getElementById("guide-scroll-progress");
+      const reveals = Array.from(document.querySelectorAll(".reveal-section"));
+      const navLinks = Array.from(document.querySelectorAll("header nav a[href^='#']"));
+
+      function updateScrollProgress() {
+        if (!bar) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        bar.style.width = pct.toFixed(2) + "%";
+      }
+      window.addEventListener("scroll", updateScrollProgress, { passive: true });
+      updateScrollProgress();
+
+      if ("IntersectionObserver" in window) {
+        const revObs = new IntersectionObserver((entries) => {
+          entries.forEach((ent) => {
+            if (ent.isIntersecting) {
+              ent.target.classList.add("is-visible");
+              revObs.unobserve(ent.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        reveals.forEach((el) => revObs.observe(el));
+
+        const navObs = new IntersectionObserver((entries) => {
+          entries.forEach((ent) => {
+            if (!ent.isIntersecting) return;
+            const id = "#" + ent.target.id;
+            navLinks.forEach((a) => {
+              if (a.getAttribute("href") === id) a.classList.add("active");
+              else a.classList.remove("active");
+            });
+          });
+        }, { rootMargin: "-25% 0px -55% 0px" });
+        reveals.forEach((el) => { if (el.id) navObs.observe(el); });
+      } else {
+        reveals.forEach((el) => el.classList.add("is-visible"));
+      }
+    })();
+  </script>
 
 </body>
 </html>

@@ -700,6 +700,29 @@
         animation: none !important;
       }
     }
+
+    /* Feature Preview Stage Motion Design (Smooth Crossfade + Eased Settle) */
+    #features-stage-media {
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform, filter;
+    }
+    #features-stage-media.is-switching {
+      opacity: 0.18;
+      transform: scale(1.03);
+      filter: blur(7px);
+    }
+    #features-stage-video {
+      transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #features-stage-caption {
+      transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #features-stage-media.is-switching + #features-stage-caption {
+      opacity: 0;
+      transform: translateY(6px);
+    }
   </style>
 </head>
 
@@ -1005,11 +1028,19 @@
       </div>
       </div>
 
-      <!-- Right: Sticky Video Preview Panel (hidden until Preview is clicked) -->
-      <div id="features-preview-pane" class="w-0 max-h-0 opacity-0 scale-95 overflow-hidden pointer-events-none lg:sticky lg:top-40 transition-all duration-500 ease-out">
-        <div class="rounded-2xl overflow-hidden bg-[#0B0D12] border border-amber-400/30 shadow-[0_25px_70px_rgba(0,0,0,0.8)]">
-          <div class="aspect-video w-full relative bg-[#0B0D12]">
-            <video id="features-stage-video" class="w-full h-full object-cover" muted loop playsinline></video>
+      <!-- Right: Sticky Video Preview Panel (auto-expands on scroll, user can freely close anytime) -->
+      <div id="features-preview-pane" class="w-0 max-h-0 opacity-0 scale-95 overflow-hidden pointer-events-none lg:sticky lg:top-28 transition-all duration-500 ease-out">
+        <div class="relative rounded-2xl overflow-hidden bg-[#0B0D12] border border-amber-400/35 shadow-[0_25px_70px_rgba(0,0,0,0.85)] group">
+          <button id="btn-pane-close-preview" type="button" title="Close preview" aria-label="Close preview" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-black/70 hover:bg-black/95 border border-white/15 hover:border-amber-400/60 text-gray-300 hover:text-white flex items-center justify-center text-xs font-bold backdrop-blur-md transition-all cursor-pointer">✕</button>
+          <div class="aspect-video w-full relative bg-[#0B0D12] overflow-hidden">
+            <div id="features-stage-media" class="w-full h-full relative">
+              <img id="features-stage-poster" alt="Feature preview frame" class="absolute inset-0 w-full h-full object-cover" />
+              <video id="features-stage-video" class="absolute inset-0 w-full h-full object-cover opacity-0" muted loop playsinline preload="auto"></video>
+            </div>
+            <div id="features-stage-caption" class="pointer-events-none absolute bottom-3 left-3.5 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.85)] animate-pulse shrink-0"></span>
+              <span id="features-stage-title" class="text-xs sm:text-sm font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">7 Sliders</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1018,30 +1049,62 @@
 <script>
     (function () {
       const btnToggle = document.getElementById("btn-toggle-feature-preview");
+      const btnPaneClose = document.getElementById("btn-pane-close-preview");
       const btnIcon = document.getElementById("preview-btn-icon");
       const btnText = document.getElementById("preview-btn-text");
+      const featuresSection = document.getElementById("features");
       const grid = document.getElementById("features-grid");
       const pane = document.getElementById("features-preview-pane");
+      const stageMedia = document.getElementById("features-stage-media");
+      const stagePoster = document.getElementById("features-stage-poster");
       const stageVideo = document.getElementById("features-stage-video");
+      const stageTitle = document.getElementById("features-stage-title");
       const cards = Array.from(document.querySelectorAll("#features-grid > div[data-clip]"));
       if (!btnToggle || !grid || !pane || !stageVideo || !cards.length) return;
 
       let isPreviewOpen = false;
+      let userClosedPreview = false;
+      let pageReadyForAuto = false;
+      let navScrollSuppressAuto = false;
+      let navSuppressTimer = null;
       let activeClip = null;
+      let switchTimer = null;
+      let playDelayTimer = null;
       const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      function selectCard(card) {
+      function clearVideoTimers() {
+        if (switchTimer) { clearTimeout(switchTimer); switchTimer = null; }
+        if (playDelayTimer) { clearTimeout(playDelayTimer); playDelayTimer = null; }
+      }
+
+      function selectCard(card, immediate) {
         const clip = card.dataset.clip;
         if (!clip) return;
+        const headingEl = card.querySelector("h4");
+        const titleText = headingEl ? headingEl.textContent.trim() : clip;
+
         cards.forEach((c) => {
           if (c === card) {
-            c.classList.add("ring-2", "ring-amber-400", "bg-[#1A1D26]");
+            c.classList.add("ring-2", "ring-amber-400", "bg-[#1A1D26]", "scale-[1.01]");
           } else {
-            c.classList.remove("ring-2", "ring-amber-400", "bg-[#1A1D26]");
+            c.classList.remove("ring-2", "ring-amber-400", "bg-[#1A1D26]", "scale-[1.01]");
           }
         });
-        if (activeClip !== clip) {
-          activeClip = clip;
+        if (activeClip === clip) return;
+        activeClip = clip;
+
+        clearVideoTimers();
+        if (stageMedia && !immediate && !prefersReducedMotion) {
+          stageMedia.classList.add("is-switching");
+        }
+        stageVideo.style.opacity = "0";
+        stageVideo.pause();
+
+        const settleMs = (immediate || prefersReducedMotion) ? 20 : 240;
+        switchTimer = setTimeout(() => {
+          if (stageTitle) stageTitle.textContent = titleText;
+          if (stagePoster) stagePoster.src = "assets/features/posters/" + clip + ".jpg";
+
           stageVideo.innerHTML = "";
           const sw = document.createElement("source");
           sw.src = "assets/features/" + clip + ".webm";
@@ -1053,92 +1116,148 @@
           stageVideo.appendChild(sm);
           stageVideo.poster = "assets/features/posters/" + clip + ".jpg";
           stageVideo.load();
+
+          requestAnimationFrame(() => {
+            if (stageMedia) stageMedia.classList.remove("is-switching");
+          });
+
           if (!prefersReducedMotion) {
-            const p = stageVideo.play();
-            if (p && typeof p.catch === "function") p.catch(() => {});
+            // Brief natural settle pause on sharp poster frame before easing into motion
+            playDelayTimer = setTimeout(() => {
+              if (activeClip !== clip || !isPreviewOpen) return;
+              const startPlayback = () => {
+                if (activeClip !== clip || !isPreviewOpen) return;
+                const p = stageVideo.play();
+                if (p && typeof p.then === "function") {
+                  p.then(() => {
+                    if (activeClip === clip && isPreviewOpen) stageVideo.style.opacity = "1";
+                  }).catch(() => {});
+                } else {
+                  stageVideo.style.opacity = "1";
+                }
+              };
+              if (stageVideo.readyState >= 2) {
+                startPlayback();
+              } else {
+                stageVideo.addEventListener("canplay", startPlayback, { once: true });
+              }
+            }, immediate ? 160 : 280);
           }
-        }
+        }, settleMs);
       }
 
-      const featuresSection = document.getElementById("features");
-      const headerEl = document.getElementById("features-header");
-      const badgeEl = document.getElementById("features-badge");
-      const subEl = document.getElementById("features-sub");
-      const HEADER_BASE_CLS = "relative flex flex-col md:flex-row items-center justify-center mb-12 transition-all duration-300";
-      const HEADER_STICKY_CLS = "sticky top-16 z-20 bg-[#08090C]/95 backdrop-blur-md py-3 mb-6 relative flex flex-col md:flex-row items-center justify-center border-b border-white/10 transition-[background] duration-300";
-      const STICKY_PANE_TOP = 160;
-
-      function syncHeaderExitWithPane() {
-        if (!headerEl) return;
-        if (!isPreviewOpen || window.innerWidth < 1024) {
-          headerEl.style.transform = "";
-          return;
+      // Keep CORE FEATURES / Everything Included header calm & static when extending preview
+      function setPreviewMode(open, fromUser) {
+        if (!open && fromUser) {
+          userClosedPreview = true;
+        } else if (open && fromUser) {
+          userClosedPreview = false;
         }
-        const pRect = pane.getBoundingClientRect();
-        const dy = Math.min(0, pRect.top - STICKY_PANE_TOP);
-        headerEl.style.transform = dy < -0.5 ? ("translateY(" + dy.toFixed(1) + "px)") : "";
-      }
-
-      function setPreviewMode(open) {
         isPreviewOpen = open;
         if (open) {
-          if (featuresSection) featuresSection.className = "pt-16 pb-0 px-4 max-w-7xl mx-auto z-10 relative";
-          if (headerEl) {
-            headerEl.className = HEADER_STICKY_CLS;
-            headerEl.style.transform = "";
-          }
-          if (badgeEl) badgeEl.classList.add("hidden");
-          if (subEl) subEl.classList.add("hidden");
-          grid.className = "w-full lg:w-[35%] lg:pt-40 lg:pb-64 grid grid-cols-1 gap-4 transition-all duration-500 ease-out";
-          pane.className = "w-full lg:w-[65%] max-h-[900px] opacity-100 scale-100 pointer-events-auto lg:sticky lg:top-40 transition-all duration-500 ease-out";
+          grid.className = "w-full lg:w-[38%] lg:pt-24 lg:pb-36 grid grid-cols-1 gap-4 transition-all duration-500 ease-out";
+          pane.className = "w-full lg:w-[62%] max-h-[900px] opacity-100 scale-100 pointer-events-auto lg:sticky lg:top-28 transition-all duration-500 ease-out";
           if (btnIcon) btnIcon.textContent = "✕";
           if (btnText) btnText.textContent = "Close Preview";
-          selectCard(cards[0]);
-          requestAnimationFrame(syncHeaderExitWithPane);
+          selectCard(cards[0], true);
         } else {
-          if (featuresSection) featuresSection.className = "py-16 px-4 max-w-6xl mx-auto z-10 relative";
-          if (headerEl) {
-            headerEl.className = HEADER_BASE_CLS;
-            headerEl.style.transform = "";
-          }
-          if (badgeEl) badgeEl.classList.remove("hidden");
-          if (subEl) subEl.classList.remove("hidden");
+          clearVideoTimers();
+          stageVideo.style.opacity = "0";
           stageVideo.pause();
           activeClip = null;
-          cards.forEach((c) => c.classList.remove("ring-2", "ring-amber-400", "bg-[#1A1D26]"));
-          pane.className = "w-0 max-h-0 opacity-0 scale-95 overflow-hidden pointer-events-none lg:sticky lg:top-40 transition-all duration-500 ease-out";
+          cards.forEach((c) => c.classList.remove("ring-2", "ring-amber-400", "bg-[#1A1D26]", "scale-[1.01]"));
+          pane.className = "w-0 max-h-0 opacity-0 scale-95 overflow-hidden pointer-events-none lg:sticky lg:top-28 transition-all duration-500 ease-out";
           grid.className = "w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 transition-all duration-500 ease-out";
           if (btnIcon) btnIcon.textContent = "▶";
           if (btnText) btnText.textContent = "Preview";
         }
       }
 
-      btnToggle.addEventListener("click", () => setPreviewMode(!isPreviewOpen));
+      btnToggle.addEventListener("click", () => setPreviewMode(!isPreviewOpen, true));
+      if (btnPaneClose) btnPaneClose.addEventListener("click", () => setPreviewMode(false, true));
 
       cards.forEach((card) => {
         card.addEventListener("click", () => {
-          if (!isPreviewOpen) setPreviewMode(true);
-          selectCard(card);
+          if (!isPreviewOpen) setPreviewMode(true, true);
+          selectCard(card, false);
         });
         card.addEventListener("mouseenter", () => {
-          if (isPreviewOpen) selectCard(card);
+          if (isPreviewOpen) selectCard(card, false);
         });
       });
 
-      // Scroll-sync: keep full header & video synced without overlap, highlight card nearest video center
+      // Open preview when reaching Everything Included; close automatically when scrolling back above it
+      function syncAutoPreviewByScroll() {
+        if (!featuresSection || !pageReadyForAuto || navScrollSuppressAuto) return;
+        const fRect = featuresSection.getBoundingClientRect();
+        const vh = window.innerHeight || 900;
+        if (!isPreviewOpen && !userClosedPreview && fRect.top <= vh * 0.62 && fRect.bottom > 180) {
+          setPreviewMode(true, false);
+        } else if (isPreviewOpen && !userClosedPreview && fRect.top > vh * 0.78) {
+          setPreviewMode(false, false);
+        }
+      }
+
+      // Stabilize layout during top-nav / anchor jumps so #pricing and #features always land on target
+      function releaseNavSuppress() {
+        navScrollSuppressAuto = false;
+        if (navSuppressTimer) { clearTimeout(navSuppressTimer); navSuppressTimer = null; }
+      }
+
+      window.addEventListener("wheel", releaseNavSuppress, { passive: true });
+      window.addEventListener("touchstart", releaseNavSuppress, { passive: true });
+
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", (e) => {
+          const href = anchor.getAttribute("href");
+          if (!href || href.length < 2) return;
+          const targetEl = document.querySelector(href);
+          if (!targetEl) return;
+          e.preventDefault();
+
+          if (navSuppressTimer) { clearTimeout(navSuppressTimer); navSuppressTimer = null; }
+          navScrollSuppressAuto = true;
+
+          if (href === "#features") {
+            if (!isPreviewOpen) setPreviewMode(true, true);
+          }
+
+          const targetY = href === "#hero" ? 0 : Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY);
+          window.scrollTo({ top: targetY, behavior: "smooth" });
+          try { history.replaceState(null, "", href); } catch (_) {}
+
+          const onScrollEnd = () => {
+            releaseNavSuppress();
+            syncAutoPreviewByScroll();
+            window.removeEventListener("scrollend", onScrollEnd);
+          };
+          window.addEventListener("scrollend", onScrollEnd, { once: true });
+          navSuppressTimer = setTimeout(() => { releaseNavSuppress(); syncAutoPreviewByScroll(); }, 1300);
+        });
+      });
+
+      if (document.readyState === "complete") {
+        setTimeout(() => { pageReadyForAuto = true; syncAutoPreviewByScroll(); }, 180);
+      } else {
+        window.addEventListener("load", () => setTimeout(() => { pageReadyForAuto = true; syncAutoPreviewByScroll(); }, 180), { once: true });
+      }
+
+      // Highlight card closest to locked video center and crossfade naturally
       let scrollTicking = false;
       window.addEventListener("scroll", () => {
-        if (!isPreviewOpen) return;
-        syncHeaderExitWithPane();
         if (scrollTicking) return;
         scrollTicking = true;
         requestAnimationFrame(() => {
           scrollTicking = false;
-          const targetY = Math.min(380, Math.max(250, window.innerHeight * 0.45));
+          syncAutoPreviewByScroll();
+          if (!isPreviewOpen) return;
+          const pRect = pane.getBoundingClientRect();
+          const targetY = pRect.height > 40 ? (pRect.top + pRect.height * 0.44) : Math.min(400, Math.max(230, window.innerHeight * 0.44));
           let best = null;
           let bestDist = Infinity;
           cards.forEach((c) => {
             const r = c.getBoundingClientRect();
+            if (r.bottom < 0 || r.top > window.innerHeight) return;
             const mid = r.top + r.height / 2;
             const d = Math.abs(mid - targetY);
             if (d < bestDist) {
@@ -1147,89 +1266,12 @@
             }
           });
           if (best && best.dataset.clip !== activeClip) {
-            selectCard(best);
+            selectCard(best, false);
           }
         });
       }, { passive: true });
-      window.addEventListener("resize", syncHeaderExitWithPane, { passive: true });
     })();
   </script>
-  <!-- ================= 100% ANTI-CHEAT SAFETY & ARCHITECTURE ================= -->
-  <section id="anti-cheat" class="py-16 px-4 max-w-6xl mx-auto z-10 relative">
-    <div class="text-center mb-12 max-w-3xl mx-auto">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-mono font-bold text-emerald-400 mb-3">
-        🛡️ USES OFFICIAL WINDOWS DISPLAY &amp; CALIBRATION APIS
-      </div>
-      <h3 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
-        Zero Game Injection.
-      </h3>
-      <p id="features-sub" class="text-sm sm:text-base text-gray-300 mt-3 font-normal">
-        Calibrate your display at the hardware level without touching game files.
-      </p>
-    </div>
-
-    <!-- Comparison Table / Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      
-      <!-- Safe Architecture Card -->
-      <div class="p-6 sm:p-8 rounded-3xl bg-[#10141D] border-2 border-emerald-500/30 shadow-2xl relative">
-        <div class="flex items-center justify-between mb-4">
-          <span class="text-xs font-mono font-bold text-emerald-400 uppercase tracking-widest">BETTER COLOR PROFILE</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold">Tournament Safe</span>
-        </div>
-        <h4 class="text-xl font-bold text-white mb-3">Hardware GPU LUT &amp; Windows API</h4>
-        <ul class="space-y-3 text-xs sm:text-sm text-gray-300">
-          <li class="flex items-start gap-2.5">
-            <span class="text-emerald-400 font-bold">✓</span>
-            <span><strong>Zero Game Hooks:</strong> Never touches DirectX, Vulkan, or OpenGL pipelines.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="text-emerald-400 font-bold">✓</span>
-            <span><strong>Official Microsoft APIs:</strong> Interacts through <code>mscms.dll</code> and <code>gdi32!SetDeviceGammaRamp</code>.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="text-emerald-400 font-bold">✓</span>
-            <span><strong>Anti-Cheat Safe:</strong> Fully compatible alongside Vanguard, BattlEye, EAC, VAC, and Ricochet — zero game process injection, zero memory scanning.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="text-emerald-400 font-bold">✓</span>
-            <span><strong>Zero Performance Impact:</strong> Applied directly by GPU display hardware. Zero FPS loss.</span>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Risky Injectors Card (Other Apps - NOT Ours) -->
-      <div class="p-6 sm:p-8 rounded-3xl bg-[#141216] border border-red-500/25 shadow-xl relative">
-        <div class="flex items-center justify-between mb-4">
-          <span class="text-xs font-mono font-bold text-red-400 uppercase tracking-widest">TRADITIONAL INJECTORS (RESHADE, ETC.)</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-bold">High Ban Risk</span>
-        </div>
-        <h4 class="text-xl font-bold text-white mb-2">How Injected Tools Risk Your Account</h4>
-        <p class="text-xs text-red-300/80 mb-4 leading-relaxed">
-          Other utilities (ReShade, SweetFX, shader injectors, overlay tools) rely on intrusive methods that trigger anti-cheat engines:
-        </p>
-        <ul class="space-y-3 text-xs sm:text-sm text-gray-400">
-          <li class="flex items-start gap-2.5">
-            <span class="text-red-400 font-bold">✕</span>
-            <span><strong>Process &amp; DLL Injections:</strong> Inject DLL hooks directly into game memory and DirectX/Vulkan/OpenGL render chains.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="text-red-400 font-bold">✕</span>
-            <span><strong>Anti-Cheat Bans &amp; Disqualifications:</strong> Kernel anti-cheats (Vanguard, BattlEye, EAC, VAC, Ricochet) actively detect and permanently ban foreign process hooks.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="text-red-400 font-bold">✕</span>
-            <span><strong>Input Delay &amp; Framerate Drops:</strong> Other tools force every frame through an extra software shader pass, adding input lag and micro-stutters.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="text-red-400 font-bold">✕</span>
-            <span><strong>Game Crashes on Every Patch:</strong> Competing injectors break and crash games whenever titles push anti-cheat or graphics updates.</span>
-          </li>
-        </ul>
-      </div>
-
-    </div>
-  </section>
 
 
   <!-- ================= PRICING & SUBSCRIPTION SECTION ================= -->
@@ -1281,6 +1323,7 @@
               <span class="text-4xl sm:text-5xl font-black text-white">$0</span>
               <span class="text-sm font-bold text-purple-300">for first month</span>
               <span class="text-xs font-mono text-gray-500 line-through">$2.49</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold">No card needed</span>
             </div>
           </div>
 
@@ -3784,7 +3827,7 @@
         if (optStd) optStd.classList.add("hidden");
         if (headline) headline.textContent = "Full Hardware Calibration. First Month Free.";
         if (sub) {
-          sub.innerHTML = 'First 100 users get the first month completely free (<span class="text-purple-300 font-semibold">$0 first month</span>, then $2.49/mo) &mdash; or grab Lifetime access below.';
+          sub.innerHTML = 'First 100 users get the first month completely free (<span class="text-purple-300 font-semibold">$0 first month, no card needed</span>, then $2.49/mo) &mdash; or grab Lifetime access below.';
         }
         setupPromoMorphLoop(cardPromo, 420);
         setupPromoMorphLoop(cardLifetime, 620);
