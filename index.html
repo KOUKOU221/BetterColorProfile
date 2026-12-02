@@ -455,18 +455,18 @@
     .promo-badge-old {
       position: absolute;
       right: 0;
-      clip-path: inset(0 0 0 0);
+      clip-path: inset(-28px -28px -28px -28px);
       transition: clip-path 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.32s, opacity 0.35s ease 0.32s;
     }
     .promo-morph-card.promo-morphed .promo-badge-old {
-      clip-path: inset(0 0 0 100%);
+      clip-path: inset(-28px -28px -28px 100%);
       opacity: 0;
       pointer-events: none;
     }
     .promo-badge-new {
       position: absolute;
       right: 0;
-      clip-path: inset(0 100% 0 0);
+      clip-path: inset(-28px 100% -28px -28px);
       transform: translateX(-18px);
       opacity: 0;
       transition: clip-path 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.32s,
@@ -474,7 +474,7 @@
                   opacity 0.35s ease 0.32s;
     }
     .promo-morph-card.promo-morphed .promo-badge-new {
-      clip-path: inset(0 0% 0 0);
+      clip-path: inset(-28px -28px -28px -28px);
       transform: translateX(0);
       opacity: 1;
     }
@@ -1285,7 +1285,7 @@
       First 100 users get the first month completely free (<span class="text-purple-300 font-semibold">$0 first month</span>, then $2.49/mo) — or grab Lifetime access below.
     </p>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto items-stretch text-left">
+    <div id="pricing-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto items-stretch text-left">
       
       <!-- Card 1 (PROMO ACTIVE): Monthly $0 First Month for First 100 Users (Directional -> Motion Morph) -->
       <div id="card-monthly-promo" class="promo-morph-card relative rounded-2xl border-2 p-7 sm:p-8 flex flex-col justify-between group">
@@ -1411,7 +1411,7 @@
       </div>
 
       <!-- Card 2: Lifetime Key ($19.99 -> $4.99 First 100 Users Directional L->R Morph + Continuous Amber Glow) -->
-      <div id="card-lifetime-featured" class="promo-morph-card relative rounded-2xl border-2 p-7 sm:p-8 flex flex-col justify-between transform md:-translate-y-2 group z-10">
+      <div id="card-lifetime-featured" class="promo-morph-card relative rounded-2xl border-2 p-7 sm:p-8 flex flex-col justify-between group z-10">
         <div class="promo-amber-curtain"></div>
         <div class="promo-card-beam promo-card-beam-amber"></div>
         <div class="lifetime-card-shine"></div>
@@ -3727,14 +3727,18 @@
     const MONTHLY_FIRST_100_PROMO_ACTIVE = true;
     const SETUP_DOWNLOAD_URL = "https://github.com/KOUKOU221/BetterColorProfile/releases/latest/download/BetterColorProfileSetup.exe";
 
-    function setupPromoMorphLoop(cardEl, initialDelayMs) {
-      if (!cardEl || cardEl.dataset.promoObserved) return;
-      cardEl.dataset.promoObserved = "1";
-      const CYCLE_HOLD_MS = 6100; // ~1.5s sweep + ~4.6s hold (~7.2s loop)
+    function setupSyncedPromoMorph(cardEls, containerEl, initialDelayMs) {
+      const cards = (cardEls || []).filter(Boolean);
+      const target = containerEl || cards[0];
+      if (!cards.length || !target || target.dataset.promoSyncedObserved) return;
+      target.dataset.promoSyncedObserved = "1";
+
+      const CYCLE_HOLD_MS = 5100;
       let isVisible = false;
-      let isHovered = false;
+      let hoverCount = 0;
       let cycleRunning = false;
       let cycleTimer = null;
+      let rafTicking = false;
 
       const clearLoopTimers = () => {
         if (cycleTimer) { clearTimeout(cycleTimer); cycleTimer = null; }
@@ -3747,64 +3751,84 @@
 
         cycleTimer = setTimeout(() => {
           if (!isVisible) { cycleRunning = false; return; }
-          cardEl.classList.remove("promo-resetting");
-          void cardEl.offsetWidth;
-          cardEl.classList.add("promo-morphed");
+          cards.forEach((c) => c.classList.remove("promo-resetting"));
+          void target.offsetWidth;
+          cards.forEach((c) => c.classList.add("promo-morphed"));
 
           const scheduleReset = () => {
             cycleTimer = setTimeout(() => {
               if (!isVisible) { cycleRunning = false; return; }
-              if (isHovered) {
+              if (hoverCount > 0) {
                 scheduleReset();
                 return;
               }
-              cardEl.classList.add("promo-resetting");
-              cardEl.classList.remove("promo-morphed");
+              cards.forEach((c) => {
+                c.classList.add("promo-resetting");
+                c.classList.remove("promo-morphed");
+              });
 
               cycleTimer = setTimeout(() => {
-                cardEl.classList.remove("promo-resetting");
-                void cardEl.offsetWidth;
+                cards.forEach((c) => c.classList.remove("promo-resetting"));
+                void target.offsetWidth;
                 if (isVisible) runCycle(550);
                 else cycleRunning = false;
               }, 500);
-            }, isHovered ? 900 : CYCLE_HOLD_MS);
+            }, hoverCount > 0 ? 900 : CYCLE_HOLD_MS);
           };
 
           scheduleReset();
         }, delayMs);
       };
 
-      cardEl.addEventListener("mouseenter", () => { isHovered = true; });
-      cardEl.addEventListener("mouseleave", () => { isHovered = false; });
+      const syncVisibilityState = () => {
+        const r = target.getBoundingClientRect();
+        const vh = window.innerHeight || 900;
+        const nowVisible = !isVisible
+          ? (r.height > 120 && r.top <= vh * 0.86 && r.bottom >= vh * 0.14)
+          : (r.height > 120 && r.bottom > 40 && r.top < vh - 40);
 
-      const startObserver = () => {
-        if ("IntersectionObserver" in window) {
-          const obs = new IntersectionObserver((entries) => {
-            entries.forEach(ent => {
-              if (ent.isIntersecting && ent.boundingClientRect.height > 120) {
-                isVisible = true;
-                if (!cycleRunning) {
-                  runCycle(cardEl.classList.contains("promo-morphed") ? 0 : initialDelayMs);
-                }
-              } else if (!ent.isIntersecting) {
-                isVisible = false;
-                clearLoopTimers();
-                cycleRunning = false;
-                cardEl.classList.remove("promo-morphed", "promo-resetting");
-              }
-            });
-          }, { threshold: 0.25 });
-          obs.observe(cardEl);
-        } else {
+        if (nowVisible && !isVisible) {
           isVisible = true;
-          runCycle(initialDelayMs);
+          if (!cycleRunning) {
+            const allMorphed = cards.every((c) => c.classList.contains("promo-morphed"));
+            runCycle(allMorphed ? 0 : initialDelayMs);
+          }
+        } else if (!nowVisible && isVisible) {
+          isVisible = false;
+          clearLoopTimers();
+          cycleRunning = false;
+          cards.forEach((c) => c.classList.remove("promo-morphed", "promo-resetting"));
         }
       };
 
+      const scheduleSyncCheck = () => {
+        if (rafTicking) return;
+        rafTicking = true;
+        requestAnimationFrame(() => {
+          rafTicking = false;
+          syncVisibilityState();
+        });
+      };
+
+      cards.forEach((c) => {
+        c.addEventListener("mouseenter", () => { hoverCount++; });
+        c.addEventListener("mouseleave", () => { hoverCount = Math.max(0, hoverCount - 1); });
+      });
+
+      const startListeners = () => {
+        document.addEventListener("scroll", scheduleSyncCheck, { passive: true, capture: true });
+        window.addEventListener("resize", scheduleSyncCheck, { passive: true });
+        if ("IntersectionObserver" in window) {
+          const obs = new IntersectionObserver(() => syncVisibilityState(), { threshold: [0, 0.15, 0.25] });
+          obs.observe(target);
+        }
+        syncVisibilityState();
+      };
+
       if (document.readyState === "complete") {
-        setTimeout(startObserver, 120);
+        setTimeout(startListeners, 120);
       } else {
-        window.addEventListener("load", () => setTimeout(startObserver, 120), { once: true });
+        window.addEventListener("load", () => setTimeout(startListeners, 120), { once: true });
       }
     }
 
@@ -3812,6 +3836,7 @@
       const cardPromo = document.getElementById("card-monthly-promo");
       const cardStd = document.getElementById("card-monthly-standard");
       const cardLifetime = document.getElementById("card-lifetime-featured");
+      const pricingGrid = document.getElementById("pricing-cards-grid");
       const headline = document.getElementById("pricing-headline");
       const sub = document.getElementById("pricing-sub");
       const optPromo = document.getElementById("opt-monthly-promo");
@@ -3826,8 +3851,7 @@
         if (sub) {
           sub.innerHTML = 'First 100 users get the first month completely free (<span class="text-purple-300 font-semibold">$0 first month, no card needed</span>, then $2.49/mo) &mdash; or grab Lifetime access below.';
         }
-        setupPromoMorphLoop(cardPromo, 420);
-        setupPromoMorphLoop(cardLifetime, 620);
+        setupSyncedPromoMorph([cardPromo, cardLifetime], pricingGrid, 280);
       } else {
         if (cardPromo) cardPromo.classList.add("hidden");
         if (cardStd) cardStd.classList.remove("hidden");
