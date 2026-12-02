@@ -10,38 +10,12 @@
   <link rel="preload" as="image" href="assets/scene_arenabreakout.jpg">
   <link rel="preload" as="image" href="assets/scene_inferno.jpg">
   
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Compiled Tailwind CSS -->
+  <link rel="stylesheet" href="assets/tailwind.min.css">
   
   <!-- GSAP & Plugins -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
-            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
-          },
-          colors: {
-            brand: {
-              accent: 'var(--accent)',
-              accentDark: 'var(--accent-dark)',
-              bg: '#08090C',
-              surface: '#111318',
-              card: '#161922',
-              cardHover: '#1D212D',
-              border: '#262A38',
-              borderHover: '#383E52'
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
 
   <style>
     :root {
@@ -913,7 +887,7 @@
 
 
   <!-- ================= CORE FEATURES GRID ================= -->
-  <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+  <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js" integrity="sha384-GPb5RlngihS9H0z1D137JsvzmeZ7tCpWEF4t5YDoTZyMsPP8S7h7vFDh4XhheU83" crossorigin="anonymous"></script>
   <section id="features" class="py-16 px-4 max-w-6xl mx-auto z-10 relative">
     <div id="features-header" class="relative flex flex-col md:flex-row items-center justify-center mb-12 transition-all duration-300">
       <div class="text-center max-w-3xl mx-auto">
@@ -2616,9 +2590,6 @@
       });
       triggerToast('✓ Saved display calibration for ' + (slotData[activeSlotId]?.name || 'Profile'));
       sound.chord();
-      if (typeof window.syncPresetsToCloud === 'function' && window.currentUser) {
-        window.syncPresetsToCloud(true);
-      }
     }
 
     function updateSlotSlider(key, val) {
@@ -3048,259 +3019,12 @@
 
     // Initial setup on load - start with CS2 Boost (Slot 3), multi-game reel, and White Bat Audio at 09.5s drop offset!
     
-    window.signInWithGoogle = function() {
-      if (window._firebaseSignIn) {
-        window._firebaseSignIn();
-      } else {
-        showGlobalToast('⏳ Initializing Google Sign-In, please try again in a second...', 3000);
-      }
-    };
-
     window.addEventListener('DOMContentLoaded', () => {
       selectSlot(3);
       initShowcasePlayer();
       setAdVolume(0.50);
       initFloatingVolumeControls();
     });
-  </script>
-
-
-  <!-- ================= FIREBASE GOOGLE AUTH & FIRESTORE CLOUD SYNC ================= -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { 
-      getAuth, 
-      GoogleAuthProvider, 
-      signInWithPopup, 
-      signInWithRedirect, 
-      getRedirectResult, 
-      signOut, 
-      onAuthStateChanged 
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { 
-      getFirestore, 
-      doc, 
-      setDoc, 
-      getDoc 
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCCQNzthiUrR6OXOCuJWNu79yWh1eAhjA4",
-      authDomain: "bettercolorprofile.firebaseapp.com",
-      projectId: "bettercolorprofile",
-      storageBucket: "bettercolorprofile.firebasestorage.app",
-      messagingSenderId: "706054407069",
-      appId: "1:706054407069:web:93401892dde4fe7c76e574",
-      measurementId: "G-MCDNMWH4YV"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
-
-    window.currentUser = null;
-
-    // Handle redirect result if redirect mode was triggered
-    getRedirectResult(auth).then((result) => {
-      if (result && result.user) {
-        handleUserSignedIn(result.user);
-      }
-    }).catch((err) => {
-      handleAuthError(err);
-    });
-
-    onAuthStateChanged(auth, async (user) => {
-      window.currentUser = user;
-      updateAuthUI(user);
-      if (user) {
-        await loadPresetsFromCloud(true);
-      }
-    });
-
-    function updateAuthUI(user) {
-      const signinBtn = document.getElementById('auth-signin-btn');
-      const userPill = document.getElementById('auth-user-pill');
-      const avatarImg = document.getElementById('auth-user-avatar');
-      const nameSpan = document.getElementById('auth-user-name');
-      const emailDiv = document.getElementById('auth-menu-email');
-      const simDot = document.getElementById('sim-cloud-dot');
-      const simStatus = document.getElementById('sim-cloud-status');
-
-      if (user) {
-        if (signinBtn) signinBtn.classList.add('hidden');
-        if (userPill) userPill.classList.remove('hidden');
-        if (avatarImg) {
-          let safePhoto = 'assets/app_logo.png';
-          if (user.photoURL) {
-            try {
-              const u = new URL(user.photoURL);
-              if (u.protocol === 'https:') safePhoto = u.href;
-            } catch (e) {}
-          }
-          avatarImg.src = safePhoto;
-        }
-        if (nameSpan) nameSpan.textContent = user.displayName ? user.displayName.split(' ')[0] : 'User';
-        if (emailDiv) emailDiv.textContent = user.email || '';
-        if (simDot) {
-          simDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-        }
-        if (simStatus) {
-          simStatus.textContent = 'Cloud: Synced';
-        }
-      } else {
-        if (signinBtn) signinBtn.classList.remove('hidden');
-        if (userPill) userPill.classList.add('hidden');
-        if (simDot) {
-          simDot.className = 'w-2 h-2 rounded-full bg-gray-500';
-        }
-        if (simStatus) {
-          simStatus.textContent = 'Cloud Sync';
-        }
-      }
-    }
-
-    async function signInWithGoogle() {
-      const btn = document.getElementById('auth-signin-btn');
-      let origHtml = '';
-      if (btn) {
-        origHtml = btn.innerHTML;
-        btn.innerHTML = '<svg class="w-4 h-4 animate-spin shrink-0" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span class="hidden sm:inline">Connecting...</span>';
-        btn.disabled = true;
-      }
-      try {
-        if (typeof sound !== 'undefined') sound.click();
-        const result = await signInWithPopup(auth, provider);
-        handleUserSignedIn(result.user);
-      } catch (err) {
-        if (err.code === 'auth/popup-blocked') {
-          await signInWithRedirect(auth, provider);
-          return;
-        }
-        handleAuthError(err);
-      } finally {
-        if (btn) {
-          btn.innerHTML = origHtml;
-          btn.disabled = false;
-        }
-      }
-    }
-    window._firebaseSignIn = signInWithGoogle;
-
-    function handleUserSignedIn(user) {
-      window.currentUser = user;
-      updateAuthUI(user);
-      if (typeof sound !== 'undefined') sound.chord();
-      if (typeof triggerToast === 'function') {
-        triggerToast('✓ Welcome, ' + (user.displayName || 'User') + '!');
-      }
-    }
-
-    function handleAuthError(err) {
-      console.error('Firebase Auth Error:', err);
-      let msg = err.message || 'Authentication error';
-      if (err.code === 'auth/configuration-not-found') {
-        msg = 'Google Sign-In is NOT enabled in Firebase Console!\n\nFix: Go to Firebase Console -> Build -> Authentication -> Sign-in method -> Click Google -> Enable and Save.';
-      } else if (err.code === 'auth/unauthorized-domain') {
-        msg = 'Domain is NOT authorized!\n\nFix: In Firebase Console -> Authentication -> Settings -> Authorized domains -> Add "bettercolorprofile.vercel.app" and "better.colorprofile.workers.dev".';
-      } else if (err.code === 'auth/popup-closed-by-user') {
-        msg = 'Google sign-in popup was closed.';
-      } else if (err.code === 'auth/cancelled-popup-request') {
-        return;
-      }
-
-      if (typeof showGlobalToast === 'function') {
-        showGlobalToast('⚠️ ' + msg.replace(/\n/g, ' '), 7000);
-      }
-      if (err.code === 'auth/configuration-not-found' || err.code === 'auth/unauthorized-domain') {
-        alert('⚠️ Google Sign-In Setup Required:\n\n' + msg);
-      }
-    }
-
-    async function signOutGoogle() {
-      try {
-        if (typeof sound !== 'undefined') sound.click();
-        await signOut(auth);
-        document.getElementById('auth-user-menu')?.classList.add('hidden');
-        if (typeof triggerToast === 'function') {
-          triggerToast('Signed out of Google account');
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    }
-
-    async function syncPresetsToCloud(isSilent = false) {
-      if (!window.currentUser) {
-        signInWithGoogle();
-        return;
-      }
-      try {
-        if (!isSilent && typeof sound !== 'undefined') sound.whoosh();
-        const userRef = doc(db, "users", window.currentUser.uid);
-        await setDoc(userRef, {
-          slotData: window.slotData || {},
-          updatedAt: new Date().toISOString(),
-          displayName: window.currentUser.displayName,
-          email: window.currentUser.email
-        }, { merge: true });
-
-        if (!isSilent && typeof sound !== 'undefined') sound.chord();
-        if (typeof triggerToast === 'function') {
-          triggerToast('✓ Presets synced to Cloud (Firestore)');
-        }
-        document.getElementById('auth-user-menu')?.classList.add('hidden');
-      } catch (err) {
-        console.error('Firestore Sync Error:', err);
-        if (typeof triggerToast === 'function') {
-          triggerToast('⚠️ Cloud sync failed: ' + (err.code || err.message));
-        }
-      }
-    }
-
-    async function loadPresetsFromCloud(isInitial = false) {
-      if (!window.currentUser) return;
-      try {
-        const userRef = doc(db, "users", window.currentUser.uid);
-        const snap = await getDoc(userRef);
-        if (snap.exists() && snap.data().slotData) {
-          const cloudData = snap.data().slotData;
-          if (window.slotData) {
-            Object.assign(window.slotData, cloudData);
-            if (typeof selectSlot === 'function') {
-              selectSlot(window.activeSlotId || 1);
-            }
-          }
-          if (!isInitial && typeof triggerToast === 'function') {
-            triggerToast('✓ Loaded saved profiles from cloud');
-          }
-        }
-      } catch (err) {
-        console.error('Load Presets Error:', err);
-      }
-    }
-
-    function toggleUserMenu() {
-      const menu = document.getElementById('auth-user-menu');
-      if (menu) menu.classList.toggle('hidden');
-    }
-
-    // Close user menu on outside click
-    window.addEventListener('click', (e) => {
-      const pill = document.getElementById('auth-user-pill');
-      const menu = document.getElementById('auth-user-menu');
-      if (pill && menu && !pill.contains(e.target)) {
-        menu.classList.add('hidden');
-      }
-    });
-
-    // Expose functions to window
-    window.signInWithGoogle = signInWithGoogle;
-    window.signOutGoogle = signOutGoogle;
-    window.syncPresetsToCloud = syncPresetsToCloud;
-    window.loadPresetsFromCloud = loadPresetsFromCloud;
-    window.toggleUserMenu = toggleUserMenu;
   </script>
 
   <!-- ================= CHOOSE YOUR PLAN MODAL (MATCHING USER SCREENSHOT) ================= -->
@@ -3507,7 +3231,9 @@
 
     // ================= KEY RECOVERY CLIENT LOGIC =================
     const BCP_API_BASE = window.BCP_API_BASE || (
-      (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+      (window.location.hostname === "localhost" ||
+       window.location.hostname === "127.0.0.1" ||
+       window.location.hostname === "bettercolorprofile.vercel.app")
         ? "/api"
         : "https://bettercolorprofile.vercel.app/api"
     );
