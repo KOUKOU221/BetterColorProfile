@@ -6,10 +6,6 @@
   <title>Better Color Profile • The Modern Windows Color Profile Manager</title>
   <link rel="icon" type="image/x-icon" href="assets/app.ico">
   
-  <!-- Preload Critical Showcase Images for Instant Zero-Delay Display -->
-  <link rel="preload" as="image" href="assets/scene_arenabreakout.jpg">
-  <link rel="preload" as="image" href="assets/scene_inferno.jpg">
-  
   <!-- Compiled Tailwind CSS -->
   <link rel="stylesheet" href="assets/tailwind.min.css">
   
@@ -1437,7 +1433,7 @@
             </div>
             <div class="flex items-center gap-2.5">
               <span class="promo-check-gold font-bold text-sm">✓</span>
-              <span>1-Click PC Hardware Transfer</span>
+              <span>Email-Verified PC Hardware Transfer</span>
             </div>
             <div class="flex items-center gap-2.5">
               <span class="promo-check-gold font-bold text-sm">✓</span>
@@ -2882,41 +2878,8 @@
 
 
     // -------------------------------------------------------------
-    // 5. MONITOR SCENE & HARDWARE GPU LUT MATRIX ENGINE
+    // 5. HARDWARE GPU LUT MATRIX HELPERS
     // -------------------------------------------------------------
-    const SCENE_MAP = {
-      inferno: 'assets/scene_inferno.jpg',
-      arenabreakout: 'assets/scene_arenabreakout.jpg',
-      cod: 'assets/scene_cod.jpg',
-      thefinals: 'assets/scene_thefinals.jpg',
-      pubg: 'assets/scene_pubg.jpg',
-      apex: 'assets/scene_apex.jpg'
-    };
-
-    function switchMonitorScene(scene) {
-      currentMonitorScene = scene;
-      sound.whoosh();
-      const rawImg = document.getElementById('monitor-raw-img');
-      const calImg = document.getElementById('monitor-calibrated-img');
-
-      const src = SCENE_MAP[scene] || SCENE_MAP.inferno;
-      if (rawImg) rawImg.src = src;
-      if (calImg) calImg.src = src;
-
-      Object.keys(SCENE_MAP).forEach(k => {
-        const btn = document.getElementById('btn-scene-' + k);
-        if (btn) {
-          if (k === scene) {
-            btn.className = 'px-2 py-0.5 rounded theme-bg text-[#111215] transition-all font-bold';
-          } else {
-            btn.className = 'px-2 py-0.5 rounded text-[#94a3b8] hover:text-white transition-all';
-          }
-        }
-      });
-      const label = scene === 'arenabreakout' ? 'Arena Breakout: Infinite' : scene === 'cod' ? 'Call of Duty: Warzone' : scene === 'thefinals' ? 'THE FINALS' : scene === 'pubg' ? 'PUBG: BATTLEGROUNDS' : scene === 'apex' ? 'Apex Legends' : 'Counter-Strike 2 (' + scene + ')';
-      triggerToast('🎮 Game Scene: ' + label);
-    }
-
     function applyLutToMonitor(b, c, g, t = 0, v = 0, be = 0, cl = 0) {
       const calImg = document.getElementById('monitor-calibrated-img');
       const badge = document.getElementById('screen-stats-badge');
